@@ -25,3 +25,5 @@ Astro static site, deployed to GitHub Pages as a **project site** at lbds137.git
   Facebook keeps its cached copy: after editing a post's title or description, re-scrape the post
   in Facebook's Sharing Debugger (developers.facebook.com/tools/debug).
 - The shell's setup mirrors ~/Projects/the-night-house (deploy.yml, CodeQL, Dependabot).
+- Open and deferred technical work lives in `backlog/`: `pnpm backlog task list --plain`, new items with
+  `pnpm backlog task create`. The repo is public, so tasks are too: no drafts, post plans or anything personal there.
