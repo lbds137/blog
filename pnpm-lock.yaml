@@ -62,6 +62,9 @@ importers:
       '@types/hast':
         specifier: ^3.0.5
         version: 3.0.5
+      backlog.md:
+        specifier: 1.57.4
+        version: 1.57.4
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -1053,6 +1056,40 @@ packages:
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
     engines: {node: '>= 0.4'}
+
+  backlog.md-darwin-arm64@1.57.4:
+    resolution: {integrity: sha512-roYON7NIWMLnVzxIMG8O7A9E5nx9Sk7VINQ2fdlNsOoYW2I9ykQfwvptWwSa7z5Q6odLSPZT77VXNRJkeq2gfg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  backlog.md-darwin-x64@1.57.4:
+    resolution: {integrity: sha512-/YeaB1WzsZYVJw/2FYvGtxkRf0bG16RSoNCO784Qv/cnp4DWssDuQYjey0HSPvrEsWcocQwDHrWg9P6JzXlYlg==}
+    cpu: [x64]
+    os: [darwin]
+
+  backlog.md-linux-arm64@1.57.4:
+    resolution: {integrity: sha512-nO865UkuU/pDlKA+e0Jj4dEnKps8zOHaZCS1sJe6YyTx41a0jSxU+URqiKSveDFLqgqFeTIDSCNBlTDWjVDgaw==}
+    cpu: [arm64]
+    os: [linux]
+
+  backlog.md-linux-x64@1.57.4:
+    resolution: {integrity: sha512-HngZXajSA83Fmzg32J+U18t1h/xcCkWur2x5g3HPlOHFATveXJFbpP2vXiP8lYvV/MGrfkzpxuI9+phFlhRTkg==}
+    cpu: [x64]
+    os: [linux]
+
+  backlog.md-windows-arm64@1.57.4:
+    resolution: {integrity: sha512-txS56lZ9aRRLBVcCiIT4nm/QdFiGNjSZAM8cAyGNzHQrcBIRkMGJkKDhlW1ETLN2Nnosv+UZzWHO+oQEgVn55A==}
+    cpu: [arm64]
+    os: [win32]
+
+  backlog.md-windows-x64@1.57.4:
+    resolution: {integrity: sha512-t8g/hmweO92R2dZvtjxqsTSExkoFMQ8+Rbffnb6GBI7fWUZ5NO8HofMmKUCWQtiDVhuUtyyBRhAVs7A2VqUppQ==}
+    cpu: [x64]
+    os: [win32]
+
+  backlog.md@1.57.4:
+    resolution: {integrity: sha512-o7zCT2cXwIcTTPqIxuemrAK7bRmU56KEK8VxnbkCafXqbPVO3bBT4Dpnkpr+M8U4LI5aeYuBSyCnOseob34yTA==}
+    hasBin: true
 
   bail@2.0.2:
     resolution: {integrity: sha512-0xO6mYd7JB2YesxDKplafRpsiOzPt9V02ddPCLbY1xYGPOX24NTyN50qnUxgCPcSoYMhKpAuBTjQoRZCAkUDRw==}
@@ -3441,6 +3478,33 @@ snapshots:
       - yaml
 
   axobject-query@4.1.0: {}
+
+  backlog.md-darwin-arm64@1.57.4:
+    optional: true
+
+  backlog.md-darwin-x64@1.57.4:
+    optional: true
+
+  backlog.md-linux-arm64@1.57.4:
+    optional: true
+
+  backlog.md-linux-x64@1.57.4:
+    optional: true
+
+  backlog.md-windows-arm64@1.57.4:
+    optional: true
+
+  backlog.md-windows-x64@1.57.4:
+    optional: true
+
+  backlog.md@1.57.4:
+    optionalDependencies:
+      backlog.md-darwin-arm64: 1.57.4
+      backlog.md-darwin-x64: 1.57.4
+      backlog.md-linux-arm64: 1.57.4
+      backlog.md-linux-x64: 1.57.4
+      backlog.md-windows-arm64: 1.57.4
+      backlog.md-windows-x64: 1.57.4
 
   bail@2.0.2: {}
 
