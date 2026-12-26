@@ -38,8 +38,8 @@ A post with `playback: true` in its front matter can play its edit history in pl
 `src/playback/<post id>.json` (`src/player/`, `src/scripts/playback.ts`). The build stops when the
 file is missing or doesn't replay.
 
-- One command makes the file, in the edit-playback tool's repo: `history2json.py post --repo REPO
-  --file DRAFT --redact RULES --out POST.json --review LIST` (its README has the options).
+- The file comes from the edit-playback tool: `history2json.py post --repo … --published POST.md …`,
+  then `read --review LIST --code CODE` once the list is read. The tool's README has the flags.
 - **The data file is public the moment it is pushed, on any branch**, and holds every old version
   of the post: cut sentences, link targets, everything.
 - The author reads the list the command writes before the file is committed here, not after.
