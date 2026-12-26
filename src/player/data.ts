@@ -2,7 +2,7 @@
 // src/playback/ is replayed into whole versions, each is rendered by the posts' own Markdown
 // pipeline, and the result is cut into blocks, so the browser needs no Markdown parser.
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import { type DefaultTreeAdapterTypes, parseFragment } from 'parse5';
+import { type DefaultTreeAdapterTypes, parseFragment, serialize } from 'parse5';
 import { formatDate, smartQuotes } from '../lib.ts';
 import { markdown } from '../markdown.ts';
 import type { Attrs, Tree } from './model.ts';
@@ -78,9 +78,48 @@ export async function historyOf(
   return (await file[1]()) as History;
 }
 
-const HIDDEN = new Set(
-  ['embed', 'form', 'iframe', 'noscript', 'object', 'script', 'style', 'template'],
+// What an old version may hold: what Markdown makes, and the plain text elements of HTML. Any
+// other element leaves only its text, and those in `DROPPED` not even that.
+const words = (list: string) => new Set(list.split(' '));
+const TAGS = words(
+  'a abbr b bdi bdo blockquote br caption cite code col colgroup dd del details dfn div dl dt em ' +
+    'figcaption figure h1 h2 h3 h4 h5 h6 hr i img input ins kbd li mark ol p pre q rp rt ruby s samp ' +
+    'section small span strong sub summary sup table tbody td tfoot th thead time tr u ul var wbr',
 );
+const DROPPED = words(
+  'audio base button canvas datalist embed frame frameset iframe link math meta noembed noframes ' +
+    'noscript object script select style svg template textarea title video',
+);
+const ATTRS = words(
+  'align alt aria-describedby aria-hidden aria-label checked class colspan data-footnote-backref ' +
+    'data-footnote-ref data-footnotes data-language data-still datetime dir disabled headers href id ' +
+    'lang reversed rowspan scope src start style tabindex title type value',
+);
+const CLASSES = /^(still|sr-only|footnotes|data-footnote-backref|contains-task-list|task-list-item|language-[\w-]+|astro-code[\w-]*|github-dark|line)$/;
+const STYLES = /^(color|background-color|font-style|font-weight|text-align|text-decoration|overflow-x)$/;
+
+// An attribute's value as far as it may stay; undefined drops it.
+function allowed(name: string, value: string): string | undefined {
+  if (!ATTRS.has(name)) return undefined;
+  if (name === 'href' || name === 'src') {
+    // Browsers read an address without its control characters and spaces.
+    const scheme = value.replace(/[\0- ]/g, '').match(/^([^/?#:]*):/)?.[1].toLowerCase();
+    return scheme === undefined || ['http', 'https', 'mailto'].includes(scheme) ? value : undefined;
+  }
+  if (name === 'class') {
+    return value.split(/\s+/).filter((one) => CLASSES.test(one)).join(' ') || undefined;
+  }
+  if (name === 'style') {
+    const fine = value.split(';').filter((rule) => {
+      const [property, setting = ''] = rule.split(':');
+      return STYLES.test(property.trim()) && /^[\w\s#%.,-]+$/.test(setting);
+    });
+    return fine.length === value.split(';').filter((rule) => rule.trim()).length
+      ? value
+      : fine.join(';') || undefined;
+  }
+  return value;
+}
 
 const isText = (node: DefaultTreeAdapterTypes.ChildNode) => node.nodeName === '#text';
 const isBlank = (tree: Tree) => typeof tree === 'string' && !tree.trim();
@@ -93,9 +132,16 @@ function toTrees(
 ): Tree[] {
   return nodes.flatMap((node): Tree[] => {
     if ('value' in node && isText(node)) return [node.value];
-    if (!('attrs' in node) || HIDDEN.has(node.tagName)) return [];
+    if (!('attrs' in node) || DROPPED.has(node.tagName)) return [];
+    if (!TAGS.has(node.tagName)) return toTrees(node.childNodes, image);
+    // A task list's box is the only control Markdown makes.
+    const type = node.attrs.find(({ name }) => name === 'type')?.value;
+    if (node.tagName === 'input' && type !== 'checkbox') return [];
     const a = Object.fromEntries(
-      node.attrs.filter(({ name }) => !name.startsWith('on')).map((attr) => [attr.name, attr.value]),
+      node.attrs.flatMap(({ name, value }) => {
+        const kept = allowed(name, value);
+        return kept === undefined ? [] : [[name, kept]];
+      }),
     );
     if (node.tagName === 'img') {
       const found = image(a);
@@ -117,6 +163,20 @@ export async function renderPost(text: string): Promise<string> {
   return (await (await renderer).render(text.trim())).code;
 }
 
+// Rendered HTML with its images bare, for comparing: Astro resizes the page's.
+export function withoutImages(html: string): string {
+  const root = parseFragment(html);
+  const strip = (nodes: DefaultTreeAdapterTypes.ChildNode[]): void => {
+    for (const node of nodes) {
+      if (!('attrs' in node)) continue;
+      if (node.tagName === 'img') node.attrs = [];
+      strip(node.childNodes);
+    }
+  };
+  strip(root.childNodes);
+  return serialize(root);
+}
+
 // The addresses of the images in rendered HTML, in page order.
 function imagesIn(html: string): string[] {
   const found: string[] = [];
@@ -136,8 +196,13 @@ export async function buildPlayback(id: string, body: string, history: History):
     const blocks: Tree[] = [];
     const known = new Map<string, number>();
     const cut = async (text: string) => {
+      const used = new Map<string, number>();
       const trees = toTrees(parseFragment(await renderPost(text)).childNodes, ({ src }) => {
-        const n = images.indexOf(src);
+        // A picture shown twice is its first showing, then its second.
+        const places = images.flatMap((one, place) => (one === src ? [place] : []));
+        const time = used.get(src) ?? 0;
+        used.set(src, time + 1);
+        const n = places[time] ?? places.at(-1) ?? -1;
         return n < 0 ? undefined : { t: 'img', a: { n: String(n) } };
       });
       return trees.map((tree) => {

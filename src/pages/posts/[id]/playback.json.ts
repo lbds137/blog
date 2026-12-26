@@ -1,5 +1,5 @@
 import type { APIContext } from 'astro';
-import { buildPlayback, historyOf, renderPost } from '../../../player/data';
+import { buildPlayback, historyOf, renderPost, withoutImages } from '../../../player/data';
 import { histories, pagePosts } from '../../../player/posts';
 
 type Post = Awaited<ReturnType<typeof pagePosts>>[number];
@@ -15,8 +15,7 @@ export async function getStaticPaths() {
 export async function GET({ props }: APIContext<{ post: Post }>) {
   const { id, body = '', rendered } = props.post;
   // The old versions must come out as the post did. Images differ: see renderPost.
-  const bare = (html = '') => html.replace(/<img[^>]*>/g, '<img>');
-  if (bare(await renderPost(body)) !== bare(rendered?.html)) {
+  if (withoutImages(await renderPost(body)) !== withoutImages(rendered?.html ?? '')) {
     throw new Error('src/markdown.ts no longer renders a post the way astro.config.mjs does.');
   }
   const history = await historyOf(id, histories);
