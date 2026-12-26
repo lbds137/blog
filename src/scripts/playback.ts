@@ -62,7 +62,9 @@ let places = new Map<Play, Place | undefined>();
 let page: Drift = { y: 0, speed: 0 };
 let moved = { by: 0, at: 0 }; // the page's last movement
 let grown = { by: 0, at: 0 }; // and the text's
-let wait = 0; // before either turns round, in real time
+let wait = 0; // before either turns round. In real time at every speed: at 4x a page that turned
+// four times as fast would shake again, so a much reworded post plays at less than 4x.
+let spare = 0; // what all the waits together may still take
 let stage: Stage | undefined; // there while the player is open
 
 let at = 0; // the step, and the time in it at 1x
@@ -201,6 +203,8 @@ function tick(now: number): void {
   // The text below an edit moves once, and smoothly.
   stage!.space(pushes(gaps, time, ({ swap }) => time > swap));
   const moving = gaps.find(({ from, to }) => time > from && time < to);
+  // The caret stands in the body, which an edit of the title has just moved.
+  stage!.point(moment());
   if (moving) grown = { by: moving.opens ? 1 : -1, at: now };
   if (window.scrollY !== y) scrollTo(y);
   follow(passed);
@@ -277,10 +281,12 @@ function prepare(play: Play, y: number): void {
   const now = performance.now();
   const gap = gaps.find(({ under }) => under === play);
   const until = gap ? (gap.from - time) / speed : 0;
-  wait = Math.max(
+  const longest = Math.max(
     following ? turn(plan.to - y, moved.by, now - moved.at) : 0,
     turn(grows, grown.by, now - grown.at + until),
   );
+  wait = Math.min(longest, spare);
+  spare -= wait / Math.max(1, speed);
 }
 
 function finish(): void {
@@ -425,6 +431,7 @@ async function open(): Promise<void> {
 
 function start(): void {
   ended = false;
+  spare = PACE.waits;
   show(0, 0);
   scrollTo(Math.min(window.scrollY, stage!.title.getBoundingClientRect().top + window.scrollY - 24));
   setFollowing(true);

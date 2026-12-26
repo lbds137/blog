@@ -29,6 +29,7 @@ export interface Step {
 
 export const PACE = {
   most: 170_000, // the whole playback, at most
+  waits: 10_000, // what the player may add to that at 1x, waiting before the page turns round
   least: 120_000, // and what a longer history is stretched to
   stretch: 1.5, // but never to more than this many times its natural length
   travel: 500, // the caret's way to an edit

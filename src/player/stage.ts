@@ -163,7 +163,7 @@ export class Stage {
 
   // Shows the word's letters so far and stands the caret after them. The word itself is there
   // whole, under a mask, so it takes the same room from its first letter to its last.
-  private point({ caret, ...moment }: Moment): void {
+  point({ caret, ...moment }: Moment): void {
     if (!caret) return this.caret.remove();
     const word =
       this.title.querySelector<HTMLElement>('.playback-here') ??
