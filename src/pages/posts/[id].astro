@@ -32,6 +32,9 @@ const img = post.data.image
 // Posts moved from Blogger keep their history; newer posts carry the how-it's-written footer.
 const fromBlogger = Boolean(post.data.originalUrl);
 const title = postTitle(post);
+// The post on how posts get written, linked under the player everywhere but on itself.
+const HOWTO = 'how-the-sausage-is-made';
+const howto = post.id === HOWTO ? undefined : url(`posts/${HOWTO}/`);
 ---
 
 <Base
@@ -56,7 +59,7 @@ const title = postTitle(post);
       {/* Not a link: the old Blogger address now redirects back to this page. */}
       {fromBlogger && ' on Blogger'}
     </p>
-    {playback && <Playback src={url(`posts/${post.id}/playback.json`)} />}
+    {playback && <Playback src={url(`posts/${post.id}/playback.json`)} howto={howto} />}
     {
       post.data.tags.length > 0 && (
         <ul class="tags" aria-label="Tags">
