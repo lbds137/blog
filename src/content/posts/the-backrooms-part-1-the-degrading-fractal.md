@@ -3,6 +3,7 @@ title: "The Backrooms, Part 1: The Degrading Fractal"
 description: "What the Backrooms film set off in my head: The Stanley Parable, Mortyplicity, Plato, the Habsburgs, and a fractal that rots as you zoom in."
 date: 2026-10-22
 tags: ["film", "backrooms", "horror", "occult"]
+playback: true
 ---
 If you've spent much time online in the last few years, you've probably seen the picture: a big, empty room with yellowed wallpaper, damp-looking carpet, and buzzing fluorescent lights, the kind of office space that feels like it's been closed for years. It was posted to 4chan in May 2019, in a thread asking for images that just feel "off", and the next day someone gave it a name and a story. If you're not careful, the story went, you can slip out of reality the way a video game character sometimes falls through a wall (gamers call it noclipping). You end up in [the Backrooms](https://en.wikipedia.org/wiki/The_Backrooms): an endless maze of rooms like that one, with nothing in it but the hum of the lights. The photo, it later turned out, was taken during the renovation of an old furniture store, which matters once we get to the film.
 

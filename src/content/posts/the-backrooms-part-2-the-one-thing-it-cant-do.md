@@ -3,6 +3,7 @@ title: "The Backrooms, Part 2: The One Thing It Can't Do"
 description: "Where the Backrooms film led me next: the Abyss of Western occultism, Clark's dinner table, a six-eyed man who blinks, and the one thing the Backrooms can't do."
 date: 2026-10-27
 tags: ["film", "backrooms", "horror", "occult"]
+playback: true
 ---
 This is the second of four posts about the *Backrooms* film. Last time, in [Part 1](/blog/posts/the-backrooms-part-1-the-degrading-fractal/), I went through everything the film set off in my head, starting the night I first saw it, from *The Stanley Parable* to the Habsburgs, and the pattern I found under all of it: a degrading fractal, a world made of copies of copies that get worse the further down you go. As before, a lot of this came out of long conversations with Claude, and where a specific idea was Claude's rather than mine, I say so when it comes up. Spoilers for the whole film again.
 

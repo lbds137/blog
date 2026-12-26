@@ -3,6 +3,7 @@ title: "The Backrooms, Part 3: Every Place That Ever Was"
 description: "The place itself and Async, the research institute that opened the way in: the rules of a place that only copies, footage from before Clark ever goes in, a recording like the one NASA sent to aliens, and bait for the pirate."
 date: 2026-11-01
 tags: ["film", "backrooms", "horror", "occult"]
+playback: true
 ---
 
 This is the third of four posts about the *Backrooms* film. [Part 1](/blog/posts/the-backrooms-part-1-the-degrading-fractal/) was the first night: everything it reminded me of, and the degrading fractal underneath. [Part 2](/blog/posts/the-backrooms-part-2-the-one-thing-it-cant-do/) followed that pattern down into the Abyss and through Clark's story, up to the moment the pirate copy of him takes him. This one is about the place itself, and about Async, the research institute that was down there before any of them. The place doesn't keep time in order, and neither does this post: I'm going by what each thing explains, not when it happens in the film. Same as before: the ideas are mine unless I say they're Claude's, and there are spoilers for the whole film.
