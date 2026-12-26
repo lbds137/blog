@@ -10,6 +10,7 @@ const { src } = Astro.props;
 
 <style is:inline>
   .playback-start,
+  .playback-speed,
   .playback-bar button {
     min-height: 2.75rem;
     border: 1px solid var(--rule);
@@ -52,6 +53,7 @@ const { src } = Astro.props;
     color: var(--accent);
   }
   .playback-start:hover,
+  .playback-speed:hover,
   .playback-bar button:hover {
     border-color: var(--accent);
     color: var(--accent);
@@ -107,14 +109,52 @@ const { src } = Astro.props;
   }
   .playback-buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
   }
   .playback-bar button {
     min-width: 2.75rem;
     padding: 0 0.5rem;
   }
+  /* The browser's own menu, on a button like the others. */
+  .playback-pace {
+    position: relative;
+    flex: none;
+  }
+  .playback-speed {
+    appearance: none;
+    margin: 0;
+    padding: 0 1.5rem 0 0.6rem;
+  }
+  .playback-pace svg {
+    position: absolute;
+    top: 50%;
+    right: 0.45rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
   .playback-bar .playback-play {
     min-width: 4rem;
+  }
+  /* All six in one row on a phone. */
+  @media (max-width: 27rem) {
+    .playback-buttons {
+      gap: 0.2rem;
+    }
+    .playback-bar button {
+      padding: 0 0.3rem;
+    }
+    .playback-bar .playback-play {
+      min-width: 3.35rem;
+    }
+    .playback-speed {
+      padding: 0 1.1rem 0 0.35rem;
+    }
+    .playback-pace svg {
+      right: 0.2rem;
+    }
   }
   .playback-follow + .playback-close,
   .playback-follow {
@@ -145,17 +185,18 @@ const { src } = Astro.props;
   .playback-run {
     display: contents;
   }
-  /* No width of its own, so the words around it stay where they are. */
-  .playback-caret {
+  /* Laid out, not seen: words still to be typed, or erased and not yet closed up. */
+  .playback-ghost {
+    visibility: hidden;
+  }
+  .playback-text {
     position: relative;
   }
-  .playback-caret::after {
-    content: '';
+  /* Over the text, so it moves no word. */
+  .playback-caret {
     position: absolute;
-    top: 0.05em;
-    left: -1px;
     width: 2px;
-    height: 1.15em;
+    margin-left: -1px;
     background: var(--accent);
   }
 
@@ -171,6 +212,15 @@ const { src } = Astro.props;
   .playback-marked [data-change='gone'] {
     color: var(--muted);
     text-decoration: line-through;
+  }
+
+  .playback-marked del + ins {
+    margin-left: 0.15em;
+  }
+  .playback-removed {
+    display: inline-block;
+    outline: 2px dashed var(--muted);
+    outline-offset: 4px;
   }
 
   @media print {
@@ -200,7 +250,14 @@ const { src } = Astro.props;
       <button type="button" class="playback-previous" aria-label="Previous version"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg></button>
       <button type="button" class="playback-play">Play</button>
       <button type="button" class="playback-next" aria-label="Next version"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg></button>
-      <button type="button" class="playback-speed">1x</button>
+      <label class="playback-pace"
+        ><span class="sr-only">Speed</span><select class="playback-speed">
+          <option value="0.25">0.25x</option>
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option>
+          <option value="2">2x</option>
+          <option value="4">4x</option>
+        </select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"></path></svg></label>
       <button type="button" class="playback-follow" hidden>Follow</button>
       <button type="button" class="playback-close">Close</button>
     </div>

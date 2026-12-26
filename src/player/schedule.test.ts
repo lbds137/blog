@@ -58,6 +58,24 @@ describe('the length of a playback', () => {
   });
 });
 
+describe('notes from before the first draft', () => {
+  const note = (n: number): Version => ({ title: '', blocks: [p(words(n))], note: true });
+
+  it('stand long enough to be read, however long the history', () => {
+    const [short, long] = schedule([note(4), note(120), ...sixty]);
+    expect(short.length).toBeGreaterThanOrEqual(PACE.note);
+    expect(long.length).toBeGreaterThanOrEqual(120 * PACE.word);
+  });
+
+  it('come out of the same time, and only when they are long add to it', () => {
+    const plain = totalTime(schedule(sixty));
+    expect(totalTime(schedule([note(20), ...sixty]))).toBeLessThanOrEqual(plain + 1);
+    const wordy = [note(400), note(400)];
+    const notes = totalTime(schedule(wordy));
+    expect(totalTime(schedule([...wordy, ...sixty])) - notes).toBeLessThanOrEqual(PACE.most);
+  });
+});
+
 describe('the pace', () => {
   const before = Array.from({ length: 8 }, (_, i) => p(`${words(30, i * 100)} plain ${words(10, i)}`));
   const after = before.map((_, i) => p(`${words(30, i * 100)} mended ${words(10, i)}`));
@@ -84,6 +102,16 @@ describe('the pace', () => {
       last = text(treeAt(step.blocks, { t: step.length, done: false }));
       expect(last).toBe(text(treeAt(step.blocks, { t: 0, done: true })));
       expect(step.plays.at(-1)!.end).toBeLessThan(step.length);
+    }
+  });
+
+  it('changes the layout once for each play', () => {
+    for (const step of steps) {
+      for (const play of step.plays) {
+        const swaps = new Set(play.words.map((u) => u.swap));
+        expect([...swaps]).toEqual([play.swap]);
+        expect(play.words.every((u) => (u.state === 1 ? u.from >= play.swap : u.to <= play.swap + 0.001))).toBe(true);
+      }
     }
   });
 

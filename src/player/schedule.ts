@@ -11,9 +11,12 @@ export interface Version {
 // Edits that play together, the caret on the first.
 export interface Play {
   start: number; // the caret sets off
-  arrive: number; // the first letter
+  arrive: number; // the first letter erased, or the first typed when nothing is
+  swap: number; // the old words are gone and the new ones get their place: the one moment the
+  // layout changes
   end: number;
   words: Unit[]; // the first edit's words, in playing order
+  below: number; // the block under the last one it touches, counted in the step's blocks
 }
 
 // One version arriving: the old and new text merged (the title first), and its edits. Times
@@ -33,8 +36,11 @@ export const PACE = {
   letter: 38, // typing one letter of a small edit
   small: 40, // letters typed at that pace, before a longer insertion speeds up
   erase: 14, // erasing one letter
-  rest: 900, // the finished version, before the next
-  note: 3500, // a note from before the first draft
+  space: 260, // the text below an edit making room for it, or closing up after it
+  rest: 1050, // the finished version, before the next: a moment's quiet, however long the history
+  rests: 0.35, // unless they would take more than this part of `most`
+  note: 2500, // a note from before the first draft: this, and time to read each word
+  word: 250,
   long: 56, // how much time a long insertion wants (see `wanted`)
   fixed: 0.85, // the part of `most` small edits may take before they speed up too
 };
@@ -47,6 +53,7 @@ interface Edit {
   gone: Unit[]; // in erasing order: backwards from the end
   fresh: Unit[];
   after: number; // kept words between the edit before and this one
+  block: number; // the last block it touches
 }
 
 const weight = (u: Unit) => (u.atom === undefined ? Math.max(1, u.text.length) : 8);
@@ -54,13 +61,23 @@ const letters = (words: Unit[]) => words.reduce((sum, u) => sum + weight(u), 0);
 const beyond = (n: number, limit: number) => Math.max(0, n - limit);
 const wanted = (n: number) => n ** 0.75; // longer goes faster per letter
 
+// How long a note stands. Reading doesn't speed up with a long history, so this is left out of
+// the budget's squeezing, and many or long notes can push the whole past `most`.
+function reading(blocks: Block[]): number {
+  const words = (block: Block): number =>
+    block.kind === 'box'
+      ? block.kids.reduce((sum, kid) => sum + words(kid), 0)
+      : block.units.filter((u) => u.text.trim()).length;
+  return PACE.note + PACE.word * blocks.reduce((sum, block) => sum + words(block), 0);
+}
+
 // Every unbroken run of changed words, across paragraphs too.
 function edits(blocks: Block[]): Edit[] {
   const out: Edit[] = [];
   let open: Edit | undefined;
   let kept = 0;
-  const visit = (block: Block): void => {
-    if (block.kind === 'box') return block.kids.forEach(visit);
+  const visit = (block: Block, i: number): void => {
+    if (block.kind === 'box') return block.kids.forEach((kid) => visit(kid, i));
     for (const u of block.units) {
       if (u.state === 0) {
         if (u.atom === undefined && !u.text.trim()) continue;
@@ -68,14 +85,15 @@ function edits(blocks: Block[]): Edit[] {
         open = undefined;
         continue;
       }
-      if (!open) out.push((open = { gone: [], fresh: [], after: kept }));
+      if (!open) out.push((open = { gone: [], fresh: [], after: kept, block: i }));
+      open.block = i;
       kept = 0;
       if (u.state === 1) open.fresh.push(u);
       else open.gone.unshift(u);
     }
   };
   for (const [i, block] of blocks.entries()) {
-    visit(block);
+    visit(block, i);
     if (i === 0) open = undefined; // the title is an edit of its own
   }
   return out;
@@ -95,8 +113,8 @@ function together(all: Edit[]): Edit[][] {
 }
 
 interface Cost {
-  erase: number;
-  type: number; // at the small pace
+  erase: number; // the edits of a play erase together, then type together
+  type: number; // the typing at the small pace
   more: number; // letters past it
 }
 
@@ -111,6 +129,11 @@ function cost(edit: Edit): Cost {
 
 // The time for a long insertion's further letters, never slower than the small pace.
 const further = (more: number, long: number) => Math.min(wanted(more) * long, more * PACE.letter);
+
+// A play's time from its first letter, with the pace of its fixed parts.
+const erasing = (costs: Cost[]) => Math.max(...costs.map((c) => c.erase));
+const typing = (costs: Cost[], long: number, pace = 1) =>
+  Math.max(PACE.space * pace, ...costs.map((c) => c.type * pace + further(c.more, long)));
 
 // Gives each word its moment. The first letters go at the small pace, the rest evenly faster.
 function place(words: Unit[], from: number, first: number, rest: number): void {
@@ -131,8 +154,9 @@ function settle(block: Block): void {
   if (block.kind === 'box') block.kids.forEach(settle);
   const parts = block.kind === 'box' ? block.kids : block.units;
   if (!block.state) return;
-  block.from = Math.min(...parts.map((p) => ('ready' in p ? p.ready : undefined) ?? p.from));
+  block.from = Math.min(...parts.map((p) => p.from));
   block.to = Math.max(...parts.map((p) => p.to));
+  block.swap = Math.max(...parts.map((p) => p.swap));
 }
 
 export function schedule(versions: Version[]): Step[] {
@@ -143,22 +167,24 @@ export function schedule(versions: Version[]): Step[] {
     before = version;
     const blocks = [mergeTitle(from.title, version.title), ...merge(toBlocks(from.blocks), toBlocks(version.blocks))];
     const plays = together(edits(blocks)).map((group) => ({ group, costs: group.map(cost) }));
-    return { blocks, plays, rest: version.note ? PACE.note : PACE.rest };
+    return { blocks, plays, rest: version.note ? 0 : PACE.rest, note: version.note ? reading(blocks) : 0 };
   });
 
   const plays = drafts.flatMap((draft) => draft.plays);
-  const longest = (costs: Cost[], long: number) =>
-    Math.max(...costs.map((c) => c.erase + c.type + further(c.more, long)));
   const fixed =
-    drafts.reduce((sum, draft) => sum + draft.rest, 0) +
-    plays.reduce((sum, { costs }) => sum + PACE.travel + PACE.settle + longest(costs, 0), 0);
+    plays.reduce((sum, { costs }) => sum + PACE.travel + PACE.settle + erasing(costs) + typing(costs, 0), 0);
   const total = (long: number, pace: number) =>
-    fixed * pace +
-    plays.reduce((sum, { costs }) => sum + longest(costs, long) - longest(costs, 0), 0);
+    plays.reduce((sum, { costs }) => sum + typing(costs, long, pace) - typing(costs, 0) * pace, fixed * pace);
 
-  const natural = total(PACE.long, 1);
-  const budget = Math.min(PACE.most, Math.max(natural, Math.min(PACE.least, natural * PACE.stretch)));
-  let pace = Math.min(1, (budget * PACE.fixed) / fixed);
+  const notes = drafts.reduce((sum, draft) => sum + draft.note, 0);
+  const wished = drafts.reduce((sum, draft) => sum + draft.rest, 0);
+  const ease = Math.min(1, (PACE.most * PACE.rests) / (wished || 1));
+  const rests = wished * ease;
+  const natural = total(PACE.long, 1) + rests;
+  const most = Math.max(PACE.most - notes, PACE.most * 0.75);
+  const wanting = Math.max(natural, Math.min(PACE.least - notes, natural * PACE.stretch));
+  const budget = Math.min(most, wanting) - rests;
+  let pace = Math.min(1, (budget * PACE.fixed) / (fixed || 1));
   // `total` only grows with `long`, so halving finds the value that fills the budget.
   let [low, long] = [0, 1000];
   if (total(long, pace) > budget) {
@@ -170,34 +196,44 @@ export function schedule(versions: Version[]): Step[] {
   }
   // Nothing long left to stretch or squeeze: the small edits take up the difference.
   const spare = budget - total(long, pace);
-  if (Math.abs(spare) > 1) pace += spare / fixed;
+  if (Math.abs(spare) > 1) pace += spare / (fixed || 1);
 
-  return drafts.map(({ blocks, plays: groups, rest }) => {
+  return drafts.map(({ blocks, plays: groups, rest, note }) => {
     let t = 0;
     const placed = groups.map(({ group, costs }): Play => {
       const start = t;
       const arrive = start + (PACE.travel + PACE.settle) * pace;
+      const old = group.some((edit) => edit.gone.length);
+      // Nothing to erase: the place for the new words opens before the caret arrives.
+      const swap = old ? arrive + erasing(costs) * pace : start + PACE.space * pace;
+      const type = old ? swap : arrive;
       group.forEach((edit, i) => {
-        const erased = arrive + costs[i].erase * pace;
         const quick = letters(edit.gone) > PACE.small ? 0.4 : 1;
-        place(edit.gone, arrive, (erased - arrive) * quick, (erased - arrive) * (1 - quick));
-        place(edit.fresh, erased, costs[i].type * pace, further(costs[i].more, long));
-        // The first new words' element stands ready for the caret.
-        if (edit.fresh.length && !edit.gone.length) edit.fresh[0].ready = start;
-        t = Math.max(t, erased + costs[i].type * pace + further(costs[i].more, long));
+        const erase = costs[i].erase * pace;
+        place(edit.gone, arrive, erase * quick, erase * (1 - quick));
+        place(edit.fresh, type, costs[i].type * pace, further(costs[i].more, long));
+        for (const u of [...edit.gone, ...edit.fresh]) u.swap = swap;
       });
-      return { start, arrive, end: t, words: [...group[0].gone, ...group[0].fresh] };
+      t = type + typing(costs, long, pace);
+      return {
+        start, arrive, swap, end: t,
+        words: [...group[0].gone, ...group[0].fresh],
+        below: Math.max(...group.map((edit) => edit.block)) + 1,
+      };
     });
     blocks.forEach(settle);
-    return { blocks, plays: placed, length: t + rest * pace };
+    return { blocks, plays: placed, length: t + rest * ease + note };
   });
 }
 
 export const totalTime = (steps: Step[]): number => steps.reduce((sum, step) => sum + step.length, 0);
 
-// The word the caret stands behind: the one being typed or erased, or the next edit's first.
+export const playAt = (step: Step, t: number): Play | undefined =>
+  step.plays.findLast((p) => p.start <= t) ?? step.plays[0];
+
+// The word the caret is in: the one being typed or erased, or the next edit's first.
 export function caretAt(step: Step, t: number): Unit | undefined {
-  const play = step.plays.findLast((p) => p.start <= t) ?? step.plays[0];
+  const play = playAt(step, t);
   if (!play) return undefined;
   if (t < play.arrive) return play.words[0];
   return play.words.findLast((u) => u.from <= t) ?? play.words[0];

@@ -70,3 +70,17 @@ describe('merging two versions', () => {
     expect(newText(blocks)).toEqual(b);
   });
 });
+
+describe('a picture taken out, with old and new shown together', () => {
+  it('says so in words', () => {
+    const img: Tree = { t: 'img', a: { src: '/a.png' } };
+    const blocks = merged([p('Look. ', img)], [p('Look.')]);
+    expect(JSON.stringify(treeAt(blocks, { t: 0, done: false, marked: true }))).toContain('Picture removed');
+  });
+
+  it('adds no space to the removed text', () => {
+    const blocks = merged([p('It ends here')], [p('It ends there')]);
+    const [tree] = treeAt(blocks, { t: 0, done: false, marked: true });
+    expect(JSON.stringify(tree)).toContain('{"t":"del","c":["here"]}');
+  });
+});
