@@ -3,6 +3,7 @@ title: "The Reasonable Person in the Room"
 description: "My high school French teacher keeps writing Facebook essays about trans women in sports. This is about being somebody's thought experiment, and about how liberals keep failing trans people while patting themselves on the back for being so thoughtful."
 date: 2026-11-13
 tags: ["transgender", "politics"]
+playback: true
 ---
 
 I am so fucking tired. On Wednesday, my French teacher from high school posted an essay on Facebook about a boy who plays on a girls' field hockey team in Massachusetts. He finds this absurd, and he uses it to get to his real subject, which is whether transgender women should be allowed to compete in women's sports. It is at least his sixth essay on that subject since January 2022. I used to look up to him as a reasonable, intellectual guy, but I just can't deal with this. He does know about me (he was my teacher before I transitioned), and he knows we're friends on Facebook, so this especially pisses me off.
