@@ -1,13 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080" fill="none" stroke="#4a1942">
-  <!-- The site's sigil, page-sized: a ring around the text column, circuit traces at the edges,
-       and gold points where a trace meets the ring. Colours as in global.css. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none" stroke="#4a1942">
+  <!-- A page-sized drawing in the sigil's style, not the sigil itself: a ring around the text
+       column, cut off above and below on purpose, circuit traces at the edges, and gold points
+       where a trace meets the ring. Colours as in global.css. -->
   <circle cx="960" cy="540" r="560" stroke-width="2"/>
   <circle cx="960" cy="540" r="544" stroke-opacity=".6"/>
   <defs>
     <path id="traces" stroke-width="2" d="M70 0V250L140 320V600L90 650V1080M170 0V150L235 215V430L190 475V800L245 855V1080M290 0V300L235 355"/>
   </defs>
-  <use xlink:href="#traces"/>
-  <use xlink:href="#traces" transform="translate(1920 0) scale(-1 1)"/>
+  <use href="#traces"/>
+  <use href="#traces" transform="translate(1920 0) scale(-1 1)"/>
   <path stroke-width="2" d="M235 395H419M190 700H423M1685 415H1506M1730 600H1517"/>
   <g fill="#ffd700" fill-opacity=".5" stroke="none">
     <circle cx="419" cy="395" r="5"/>
