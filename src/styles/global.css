@@ -5,9 +5,51 @@
   --muted: #a89fae;
   --accent: #ffd700;
   --rule: #4a1942;
+  --backdrop: 0.85;
   --serif: 'EB Garamond', Garamond, Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   color-scheme: dark;
+}
+
+/* A desktop screen gets everything 10% larger: every size here is in rem, so the column grows
+   with the text and a line keeps its ~73 characters. A percentage keeps the reader's own
+   browser text size. */
+@media (min-width: 60rem) {
+  :root {
+    font-size: 110%;
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* The backdrop stands still behind the page... */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: url('./backdrop.svg') center / cover no-repeat;
+    opacity: var(--backdrop);
+  }
+
+  /* ...and never runs under the text: this is the column's own black, fading out at its sides. */
+  body::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 50%;
+    z-index: -1;
+    width: 44rem;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--ink) 3rem,
+      var(--ink) calc(100% - 3rem),
+      transparent
+    );
+  }
 }
 
 * {
