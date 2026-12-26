@@ -13,19 +13,28 @@ function run(properties: Element['properties'], base = '/blog') {
 const href = '/blog/stills/a-post/frame.jpg';
 
 describe('rehypeStills', () => {
-  it('marks a still link, moving the title to the caption', () => {
+  it('marks a still link and keeps its title, the caption', () => {
     const { properties, data } = run({ href, title: 'A caption' });
     expect(properties).toEqual({
       href,
       className: ['still'],
       dataStill: '',
-      dataCaption: 'A caption',
+      title: 'A caption',
     });
     expect(data.astro).toEqual({ frontmatter: { hasStills: true } });
   });
 
   it('marks a link with no title, without a caption', () => {
     expect(run({ href }).properties).toEqual({ href, className: ['still'], dataStill: '' });
+  });
+
+  it('takes a file name Markdown had to percent-encode', () => {
+    const written = '/stills/a-post/caf%C3%A9%20door.jpg';
+    expect(run({ href: written }).properties).toEqual({
+      href: `/blog${written}`,
+      className: ['still'],
+      dataStill: '',
+    });
   });
 
   it('keeps the classes a link already has', () => {
@@ -42,7 +51,7 @@ describe('rehypeStills', () => {
       href,
       className: ['still'],
       dataStill: '',
-      dataCaption: 'A caption',
+      title: 'A caption',
     });
     expect(data.astro).toEqual({ frontmatter: { hasStills: true } });
   });

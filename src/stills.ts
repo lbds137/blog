@@ -9,13 +9,14 @@ type File = { data: { astro?: { frontmatter?: Record<string, unknown> } } };
 // A link to an image under public/stills/ opens in the lightbox, the title its caption:
 // `[her head turns](/stills/<post>/name.jpg "caption")`. The site's base goes in front of the
 // address here; a link that already has it works the same. Without JavaScript it stays an
-// ordinary link to the file. `frontmatter.hasStills` tells the post page to load the lightbox.
+// ordinary link to the file, its title a tooltip (scripts/lightbox.ts takes that off).
+// `frontmatter.hasStills` tells the post page to load the lightbox.
 export function rehypeStills({ base }: { base: string }) {
   const root = base.replace(/\/$/, '');
   return (tree: Root, file: File) => {
     visit(tree, 'element', (node: Element) => {
       if (node.tagName !== 'a') return;
-      const { href: written, title, className } = node.properties;
+      const { href: written, className } = node.properties;
       if (typeof written !== 'string') return;
       const href = written.startsWith('/stills/') ? root + written : written;
       if (!href.startsWith(`${root}/stills/`) || !IMAGE.test(href)) return;
@@ -24,8 +25,6 @@ export function rehypeStills({ base }: { base: string }) {
       node.properties.href = href;
       node.properties.className = [...(Array.isArray(className) ? className : []), 'still'];
       node.properties.dataStill = '';
-      if (typeof title === 'string' && title) node.properties.dataCaption = title;
-      delete node.properties.title;
       const astro = (file.data.astro ??= {});
       (astro.frontmatter ??= {}).hasStills = true;
     });

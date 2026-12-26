@@ -1,7 +1,6 @@
 ---
 // The dialog for a post's stills (src/stills.ts marks the links). Rendered only on posts that
 // have one, and its styles with it: Astro would link processed styles from every post.
-import script from '../scripts/lightbox.js?url&no-inline';
 ---
 
 <style is:inline>
@@ -120,7 +119,7 @@ import script from '../scripts/lightbox.js?url&no-inline';
 </style>
 <dialog class="lightbox" aria-label="Still viewer">
   <div class="lightbox-top">
-    <span class="lightbox-count" aria-live="polite"></span>
+    <span class="lightbox-count" aria-hidden="true"></span>
     <button type="button" class="lightbox-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg></button>
   </div>
   <div class="lightbox-stage">
@@ -133,4 +132,6 @@ import script from '../scripts/lightbox.js?url&no-inline';
     <button type="button" class="lightbox-next" aria-label="Next still"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg></button>
   </div>
 </dialog>
-<script is:inline type="module" src={script}></script>
+<script>
+  import '../scripts/lightbox.ts';
+</script>
