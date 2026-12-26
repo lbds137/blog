@@ -4,8 +4,9 @@
 // are inline here too: Astro would link a component's processed styles from every post.
 interface Props {
   src: string; // the post's playback data
+  howto?: string; // where the post on how posts get written is; none on that post itself
 }
-const { src } = Astro.props;
+const { src, howto } = Astro.props;
 ---
 
 <style is:inline>
@@ -65,6 +66,11 @@ const { src } = Astro.props;
   }
   .playback-intro {
     margin: 0 0 1rem;
+  }
+  .playback-note {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
   }
   .playback-problem {
     margin-left: 0.75rem;
@@ -237,6 +243,9 @@ const { src } = Astro.props;
   <button type="button" class="playback-start" data-src={src}
     ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"></path></svg>Watch this post being written</button
   ><span class="playback-problem" role="status"></span>
+  <p class="playback-note">
+    These drafts start as long conversations with Claude.{howto && <Fragment>{' '}<a href={howto}>Here’s how that works.</a></Fragment>}
+  </p>
 </div>
 {/* Shown by a script, before the page is drawn: without JavaScript there is nothing to press. */}
 <script is:inline>
