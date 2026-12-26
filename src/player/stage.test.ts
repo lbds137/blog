@@ -22,8 +22,16 @@ function seen(root: HTMLElement): string {
   copy.querySelectorAll('.playback-run, .playback-here').forEach((el) => el.replaceWith(...el.childNodes));
   return copy.innerHTML;
 }
-const words = (markup: string) =>
-  markup.replace(/<(?:br|\/?(?:p|li|ul|h2|blockquote))>/g, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+// The words alone, with a space where a block or a line begins or ends.
+const words = (markup: string): string => {
+  const root = document.createElement('div');
+  root.innerHTML = markup;
+  root.querySelectorAll('br, p, li, ul, h2, blockquote').forEach((el) => {
+    el.before(' ');
+    el.after(' ');
+  });
+  return root.textContent.replace(/\s+/g, ' ').trim();
+};
 
 function stageFor(versions: Tree[][]) {
   const [title, body] = [document.createElement('h1'), document.createElement('div')];
