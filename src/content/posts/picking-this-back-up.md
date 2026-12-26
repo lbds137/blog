@@ -3,6 +3,7 @@ title: "Picking This Back Up"
 description: "Eight and a half years later: what changed, the move to Sigil & Silicon, and why new posts are now written with Claude's help."
 date: 2026-10-19
 tags: ["meta", "ai"]
+playback: true
 ---
 The last thing I posted here was [a ramble about randomness](/blog/posts/on-randomness-ramble/) in April 2018. It ended with me saying I wanted to keep writing, but that I was going to go to sleep instead. The last time I came back from a break, in "[The 2017 Reboot](/blog/posts/the-2017-reboot/)", I opened with "Yikes, it's been over a year since my last post." This time it's been eight and a half years, so a bit more of a catch-up is in order (bear with me; there's a lot of it).
 
