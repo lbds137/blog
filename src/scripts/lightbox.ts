@@ -1,35 +1,46 @@
 // Opens a post's still links (a[data-still]) in the dialog from Lightbox.astro.
-const dialog = document.querySelector('dialog.lightbox');
-const find = (name) => dialog.querySelector(name);
+const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+const find = <T extends HTMLElement>(name: string) => dialog.querySelector<T>(name)!;
 const stage = find('.lightbox-stage');
-const img = find('img');
+const img = find<HTMLImageElement>('img');
 const error = find('.lightbox-error');
 const caption = find('.lightbox-caption');
 const count = find('.lightbox-count');
 const prev = find('.lightbox-prev');
 const next = find('.lightbox-next');
-const links = [...document.querySelectorAll('a[data-still]')];
+const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-still]')];
 let index = 0;
-let opener;
-let pressed;
+let opener: HTMLElement | undefined;
+let pressed: EventTarget | null = null;
 
-function show(i) {
+for (const link of links) {
+  link.setAttribute('aria-haspopup', 'dialog');
+  // The caption: a tooltip as well only for readers without this script.
+  link.dataset.caption = link.title;
+  link.removeAttribute('title');
+}
+
+function show(i: number) {
   index = (i + links.length) % links.length;
   const link = links[index];
-  const text = link.dataset.caption ?? '';
+  const text = link.dataset.caption!;
   error.hidden = true;
-  error.querySelector('a').href = link.href;
+  error.querySelector('a')!.href = link.href;
   img.hidden = false;
   // Invisible until loaded, when the picture's proportions are known.
   img.classList.add('loading');
   img.alt = text || link.textContent.trim();
   img.src = link.href;
-  caption.textContent = text;
   count.textContent = links.length > 1 ? `${index + 1} of ${links.length}` : '';
+  // One live region says both; the count in it is for screen readers alone.
+  const said = document.createElement('span');
+  said.className = 'sr-only';
+  said.textContent = count.textContent && `${count.textContent}. `;
+  caption.replaceChildren(said, text);
 }
 
 img.addEventListener('load', () => {
-  img.style.setProperty('--ratio', img.naturalWidth / img.naturalHeight);
+  img.style.setProperty('--ratio', String(img.naturalWidth / img.naturalHeight));
   img.classList.remove('loading');
 });
 img.addEventListener('error', () => {
@@ -38,7 +49,7 @@ img.addEventListener('error', () => {
 });
 
 document.addEventListener('click', (event) => {
-  const link = event.target.closest('a[data-still]');
+  const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-still]');
   if (!link || event.button !== 0) return;
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -62,15 +73,19 @@ dialog.addEventListener('keydown', (event) => {
 
 // The backdrop is whatever isn't the picture, the caption or a control. The press has to start
 // there too, so a drag that leaves the picture doesn't close it.
-const isBackdrop = (el) => el === dialog || el === stage || el.parentElement === dialog;
+const isBackdrop = (el: EventTarget | null) =>
+  el === dialog || el === stage || (el instanceof Element && el.parentElement === dialog);
 dialog.addEventListener('pointerdown', (event) => {
   pressed = event.target;
 });
 dialog.addEventListener('click', (event) => {
-  if (isBackdrop(event.target) && pressed && isBackdrop(pressed)) dialog.close();
+  if (isBackdrop(event.target) && isBackdrop(pressed)) dialog.close();
 });
 
 dialog.addEventListener('close', () => {
-  pressed = undefined;
+  pressed = null;
   opener?.focus({ preventScroll: true });
 });
+
+// Makes this file a module, with names of its own.
+export {};
