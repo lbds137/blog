@@ -140,8 +140,9 @@ describe('buildPlayback', () => {
     expect(all).toContain('"href":"mailto:a@example.com"');
   });
 
-  it('keeps the markup of tables, footnotes, code and task lists as the page has it', async () => {
+  it('keeps the markup of headings, links, tables, footnotes, code and task lists as the page has it', async () => {
     const body = [
+      '## A heading\n\nA [link](https://example.com/x "T"), <https://example.com> and [a still](/stills/a.png "Cap").',
       '| a | b |\n|---|:-:|\n| one | two |', '```js\nconst x = 1;\n```', 'A claim.[^1]',
       '- [x] done\n- [ ] not', '3. three\n4. four', '[^1]: The note.',
     ].join('\n\n');
