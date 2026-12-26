@@ -3,6 +3,7 @@ title: "Obsession, Part 1: The Wish Was Already in Him"
 description: "The first twenty minutes of Obsession: a rehearsed speech, a dead cat, a necklace he puts back, a direct question he ducks, and a wish that says exactly what he wants."
 date: 2026-12-26
 tags: ["film", "obsession", "horror"]
+playback: true
 ---
 
 I watched [*Obsession*](https://en.wikipedia.org/wiki/Obsession_(2025_film)) for the first time on Thanksgiving, at home, sending my reactions to Claude as I went. It's Curry Barker's horror film about a guy named Bear who likes his friend Nikki, can't bring himself to tell her, and uses a novelty wish to make her love him. By the end of the first night I was saying things like "this is a hell of a movie", and I've rewatched it several times since, taking a lot of notes. It came out in May, two weeks before *Backrooms*, which is [the last film I did this with](/blog/posts/the-backrooms-part-1-the-degrading-fractal/).
