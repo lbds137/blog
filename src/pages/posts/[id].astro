@@ -1,18 +1,24 @@
 ---
 import { getImage } from 'astro:assets';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Lightbox from '../../components/Lightbox.astro';
+import Playback from '../../components/Playback.astro';
 import Base from '../../layouts/Base.astro';
 import { formatDate, postDescription, postTitle, url } from '../../lib';
+import { historyOf } from '../../player/data';
+import { histories, pagePosts } from '../../player/posts';
 import { SITE_TITLE } from '../../site';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
+  const posts = await pagePosts();
   return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
 }
 
 const { post } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await render(post);
+// Its edit history can play in its place; the build stops here when the file is missing.
+const { playback } = post.data;
+if (playback) await historyOf(post.id, histories);
 // Without a front-matter image, the preview is the post's generated card (src/pages/og/).
 const img = post.data.image
   ? await getImage({
@@ -50,6 +56,7 @@ const title = postTitle(post);
       {/* Not a link: the old Blogger address now redirects back to this page. */}
       {fromBlogger && ' on Blogger'}
     </p>
+    {playback && <Playback src={url(`posts/${post.id}/playback.json`)} />}
     {
       post.data.tags.length > 0 && (
         <ul class="tags" aria-label="Tags">
@@ -59,7 +66,7 @@ const title = postTitle(post);
         </ul>
       )
     }
-    <Content />
+    {playback ? <div class="post-body"><Content /></div> : <Content />}
     {
       !fromBlogger && (
         <p class="post-footer">

@@ -1,0 +1,211 @@
+---
+// "Watch this post being written": the button by the date, and the bar that controls the
+// player (src/scripts/playback.ts). Rendered only on posts with `playback: true`, so the styles
+// are inline here too: Astro would link a component's processed styles from every post.
+interface Props {
+  src: string; // the post's playback data
+}
+const { src } = Astro.props;
+---
+
+<style is:inline>
+  .playback-start,
+  .playback-bar button {
+    min-height: 2.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .playback-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 0.85rem;
+  }
+  .playback-bar[hidden],
+  .playback-bar [hidden],
+  .playback-text [hidden] {
+    display: none !important;
+  }
+  .playback-start[aria-busy='true'] {
+    cursor: progress;
+  }
+  .playback-away {
+    visibility: hidden;
+  }
+  .playback-start svg,
+  .playback-bar svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    margin: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .playback-start svg {
+    width: 0.8rem;
+    color: var(--accent);
+  }
+  .playback-start:hover,
+  .playback-bar button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .playback-start:focus-visible,
+  .playback-bar :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .playback-intro {
+    margin: 0 0 1rem;
+  }
+  .playback-problem {
+    margin-left: 0.75rem;
+    font-size: 1.05rem;
+  }
+
+  .playback-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    border-top: 3px solid var(--rule);
+    background: var(--ink);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+  }
+  .playback-inner {
+    max-width: 38rem;
+    margin: 0 auto;
+    padding: 0.5rem 1.25rem 0.7rem;
+  }
+  /* Two lines kept for the status, so a long label does not make the bar jump. */
+  .playback-bar .playback-status {
+    display: flex;
+    align-items: center;
+    min-height: 2.6em;
+    margin: 0;
+    line-height: 1.3;
+    hyphens: manual;
+  }
+  .playback-slider {
+    display: block;
+    width: 100%;
+    height: 1.75rem;
+    margin: 0 0 0.35rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .playback-slider {
+      height: 2.75rem;
+    }
+  }
+  .playback-buttons {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .playback-bar button {
+    min-width: 2.75rem;
+    padding: 0 0.5rem;
+  }
+  .playback-bar .playback-play {
+    min-width: 4rem;
+  }
+  .playback-follow + .playback-close,
+  .playback-follow {
+    margin-left: auto;
+  }
+  .playback-follow:not([hidden]) + .playback-close {
+    margin-left: 0;
+  }
+  /* Dimmed and dashed: not by colour alone. */
+  .playback-bar button[aria-disabled='true'] {
+    border-style: dashed;
+    border-color: var(--rule);
+    color: var(--muted);
+    cursor: default;
+  }
+
+  /* The page ends above the bar. */
+  .playback-open body {
+    padding-bottom: var(--playback-bar, 9.5rem);
+  }
+  .playback-following {
+    overflow-anchor: none;
+  }
+
+  h1.playback-text {
+    min-height: 1.15em;
+  }
+  .playback-run {
+    display: contents;
+  }
+  /* No width of its own, so the words around it stay where they are. */
+  .playback-caret {
+    position: relative;
+  }
+  .playback-caret::after {
+    content: '';
+    position: absolute;
+    top: 0.05em;
+    left: -1px;
+    width: 2px;
+    height: 1.15em;
+    background: var(--accent);
+  }
+
+  /* Reduced motion: whole versions, what is new underlined or barred, what went struck out. */
+  .playback-marked ins {
+    background: var(--rule);
+    text-decoration: underline dotted 2px;
+  }
+  .playback-marked [data-change='new'] {
+    box-shadow: -0.6rem 0 0 var(--ink), calc(-0.6rem - 4px) 0 0 var(--text);
+  }
+  .playback-marked del,
+  .playback-marked [data-change='gone'] {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  @media print {
+    .playback-intro,
+    .playback-bar {
+      display: none;
+    }
+    .playback-open body {
+      padding-bottom: 0;
+    }
+  }
+</style>
+<div class="playback-intro" hidden>
+  <button type="button" class="playback-start" data-src={src}
+    ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"></path></svg>Watch this post being written</button
+  ><span class="playback-problem" role="status"></span>
+</div>
+{/* Shown by a script, before the page is drawn: without JavaScript there is nothing to press. */}
+<script is:inline>
+  document.querySelector('.playback-intro').hidden = false;
+</script>
+<div class="playback-bar" role="region" aria-label="Playback of this post’s history" hidden>
+  <div class="playback-inner">
+    <p class="playback-status" aria-live="polite"></p>
+    <input type="range" class="playback-slider" min="1" max="1" step="1" value="1" aria-label="Version" />
+    <div class="playback-buttons">
+      <button type="button" class="playback-previous" aria-label="Previous version"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg></button>
+      <button type="button" class="playback-play">Play</button>
+      <button type="button" class="playback-next" aria-label="Next version"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg></button>
+      <button type="button" class="playback-speed">1x</button>
+      <button type="button" class="playback-follow" hidden>Follow</button>
+      <button type="button" class="playback-close">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+  import '../scripts/playback.ts';
+</script>

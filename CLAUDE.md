@@ -12,9 +12,9 @@ Astro static site, deployed to GitHub Pages as a **project site** at lbds137.git
 - Posts live in `src/content/posts/*.md` (schema in `src/content.config.ts`). Every post gets a
   deadname pass before it is committed: the repo is public.
 - Stills: put the image in `public/stills/<post-slug>/` and link a phrase to it with a title,
-  `[the phrase](/blog/stills/<post-slug>/name.jpg "Caption")` (write the `/blog/`: the plugin,
-  `src/stills.ts`, matches on it). The link opens in a lightbox; the title is the caption and the
-  image's alt text, so make it describe the picture.
+  `[the phrase](/stills/<post-slug>/name.jpg "Caption")`. The plugin, `src/stills.ts`, puts the
+  base in front; links already written with `/blog/stills/` work too. The link opens in a lightbox;
+  the title is the caption and the image's alt text, so make it describe the picture.
 - Node 24, pnpm 10 (`packageManager` pin). `pnpm build` = `astro check && pnpm test && astro build`
   (withastro/action runs it in CI); `pnpm test` = `vitest run`, tests next to the code
   (`src/lib.test.ts`).
@@ -31,3 +31,20 @@ Astro static site, deployed to GitHub Pages as a **project site** at lbds137.git
 - The shell's setup mirrors ~/Projects/the-night-house (deploy.yml, CodeQL, Dependabot).
 - Open and deferred technical work lives in `backlog/`: `pnpm backlog task list --plain`, new items with
   `pnpm backlog task create`. The repo is public, so tasks are too: no drafts, post plans or anything personal there.
+
+## Edit playback ("Watch this post being written")
+
+A post with `playback: true` in its front matter can play its edit history in place, from
+`src/playback/<post id>.json` (`src/player/`, `src/scripts/playback.ts`). The build stops when the
+file is missing or doesn't replay.
+
+- One command makes the file, in the edit-playback tool's repo: `history2json.py post --repo REPO
+  --file DRAFT --redact RULES --out POST.json --review LIST` (its README has the options).
+- **The data file is public the moment it is pushed, on any branch**, and holds every old version
+  of the post: cut sentences, link targets, everything.
+- The author reads the list the command writes before the file is committed here, not after.
+- The deadname pass covers every old version in the file, not only the finished text.
+- Then: copy the file in, set the flag, look at the post under `astro dev`, push.
+- `/posts/playback-sample/` under `astro dev` is a made-up post for trying the player. It is in no
+  build (`src/content/samples/`).
+- `src/markdown.ts` holds the Markdown plugins for the posts and the old versions alike: add one there.
