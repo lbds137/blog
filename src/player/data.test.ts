@@ -1,6 +1,6 @@
 import { type DefaultTreeAdapterTypes, parseFragment, serialize } from 'parse5';
 import { describe, expect, it } from 'vitest';
-import { buildPlayback, type History, historyOf, renderPost, replay } from './data';
+import { buildPlayback, type History, historyOf, renderPost, replay, withoutImages } from './data';
 import { type Tree, treeAt } from './model';
 import { schedule } from './schedule';
 
@@ -112,10 +112,61 @@ describe('buildPlayback', () => {
     expect(JSON.stringify(blocks)).not.toMatch(/onclick|alert|a note/);
   });
 
+  it('matches a picture shown twice by its turn', async () => {
+    const twice = '![one](./a.png)\n\nText.\n\n![two](./a.png)';
+    const { blocks, versions } = await build(`T\n\n${twice}\n\n![three](./a.png)`, twice);
+    const shown = versions[0].blocks.map((n) => JSON.stringify(blocks[n]).match(/"n":"(\d)"/)?.[1]);
+    expect(shown.filter(Boolean)).toEqual(['0', '1', '1']);
+  });
+
+  it('keeps only the HTML a post is made of', async () => {
+    const { blocks } = await build(
+      [
+        'T',
+        '<meta http-equiv="refresh" content="0;url=https://example.com"><link rel="stylesheet" href="/x.css">',
+        '<video autoplay src="/x.mp4">film</video><svg><script>alert(1)</script></svg>',
+        '<p style="position:fixed;color:#fff" class="playback-bar still" onmouseover="x()">Kept</p>',
+        '<font color="red">Only its text</font>',
+        '<a href="java&#10;script:alert(1)">a</a> <a href="data:text/html,x">b</a> <a href=" JavaScript:x">c</a>',
+        '[fine](https://example.com/a:b) [near](/posts/a:b/) [mail](mailto:a@example.com)',
+      ].join('\n\n'),
+    );
+    const all = JSON.stringify(blocks);
+    expect(all).not.toMatch(/meta|refresh|"link"|x\.css|video|film|svg|alert|fixed|playback|mouse|font|data:|javascript/i);
+    expect(all).toContain('{"t":"p","a":{"style":"color:#fff","class":"still"},"c":["Kept"]}');
+    expect(all).toContain('Only its text');
+    expect(all).toContain('"href":"https://example.com/a:b"');
+    expect(all).toContain('"href":"/posts/a:b/"');
+    expect(all).toContain('"href":"mailto:a@example.com"');
+  });
+
+  it('keeps the markup of tables, footnotes, code and task lists as the page has it', async () => {
+    const body = [
+      '| a | b |\n|---|:-:|\n| one | two |', '```js\nconst x = 1;\n```', 'A claim.[^1]',
+      '- [x] done\n- [ ] not', '3. three\n4. four', '[^1]: The note.',
+    ].join('\n\n');
+    const { blocks, versions } = await build(`T\n\n${body}`, body);
+    const attrs = (text: string) => (text.match(/[\w-]+="[^"]*"/g) ?? []).sort();
+    const html = (tree: Tree): string =>
+      typeof tree === 'string'
+        ? ''
+        : Object.entries(tree.a ?? {}).map(([k, v]) => `${k}="${v}" `).join('') + (tree.c ?? []).map(html).join('');
+    const page = serialize(parseFragment(await renderPost(body)));
+    expect(attrs(versions[0].blocks.map((n) => html(blocks[n])).join(''))).toEqual(attrs(page));
+  });
+
   it('gives a still link its base, in old versions as in the post', async () => {
     const { blocks } = await build('T\n\n[one](/stills/p/a.jpg) [two](/blog/stills/p/b.jpg)');
     expect(JSON.stringify(blocks)).toContain('"href":"/blog/stills/p/a.jpg"');
     expect(JSON.stringify(blocks)).toContain('"href":"/blog/stills/p/b.jpg"');
+  });
+});
+
+describe('withoutImages', () => {
+  it('ignores an image whatever its alt text says, and nothing else', () => {
+    const page = '<p>a <img alt="x > y" src="/1.webp" width="3"> b</p>';
+    expect(withoutImages(page)).toBe(withoutImages('<p>a <img src="./1.png" alt="x &gt; y"> b</p>'));
+    expect(withoutImages(page)).not.toBe(withoutImages('<p>a <img src="./1.png"> c</p>'));
   });
 });
 
