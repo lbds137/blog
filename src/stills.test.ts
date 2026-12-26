@@ -36,6 +36,17 @@ describe('rehypeStills', () => {
     expect(run({ href: '/blog/stills/p/a.WEBP' }, '/blog/').properties.dataStill).toBe('');
   });
 
+  it.each(['/blog', '/blog/'])('puts the base (%s) in front of a link written without it', (base) => {
+    const { properties, data } = run({ href: '/stills/a-post/frame.jpg', title: 'A caption' }, base);
+    expect(properties).toEqual({
+      href,
+      className: ['still'],
+      dataStill: '',
+      dataCaption: 'A caption',
+    });
+    expect(data.astro).toEqual({ frontmatter: { hasStills: true } });
+  });
+
   it.each([
     'https://example.com/blog/stills/p/a.jpg',
     '//example.com/blog/stills/p/a.jpg',
@@ -44,7 +55,9 @@ describe('rehypeStills', () => {
     '/blog/stills/p/a.jpg?x=1',
     '/blog/stills/p/notes.html',
     '/blog/other/a.jpg',
-    '/stills/p/a.jpg',
+    '/stills/../a.jpg',
+    '/stills/p/notes.html',
+    '/stillsome/p/a.jpg',
   ])('leaves %s alone', (other) => {
     const { properties, data } = run({ href: other, title: 't' });
     expect(properties).toEqual({ href: other, title: 't' });
