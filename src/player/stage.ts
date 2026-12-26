@@ -2,9 +2,9 @@
 // paragraphs whose words change. A block an edit does not touch keeps its element.
 import {
   type Block, type Moment, type Tree,
-  changes, contentAt, shows, treeAt,
+  changes, contentAt, laid, lettersOf, seen, treeAt,
 } from './model.ts';
-import type { Step } from './schedule.ts';
+import type { Play, Step } from './schedule.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -56,6 +56,9 @@ export class Stage {
   private shown = new Map<Element, string>(); // each whole block's element and key
   private finished = false;
   private step?: Step;
+  private tops: HTMLElement[] = []; // the element of each of the step's blocks, the title first
+  private spaced: HTMLElement[] = []; // the elements pushed down by `space`
+  private caret = element('span', { class: 'playback-caret' }) as HTMLElement;
 
   constructor(private liveTitle: HTMLElement, liveBody: HTMLElement) {
     this.title = this.hide(liveTitle.cloneNode(false) as HTMLElement);
@@ -72,13 +75,16 @@ export class Stage {
   load(step: Step, moment: Moment): void {
     if (step === this.step) return this.draw(moment);
     this.step = step;
+    this.space();
+    const pointed = this.caret.isConnected;
     // The step before is over: its elements serve again, without the caret.
     if (this.finished) this.draw({ t: 0, done: true });
     // Elements to use again: those showing a whole block as some version has it.
     const pool = new Map<string, Element[]>();
     const changed = new Set<Element>(this.parts.map((part) => part.el));
     for (const [el, key] of this.shown) {
-      if (!this.finished && changed.has(el)) continue;
+      // A block gone from the last version is still there, hidden and empty.
+      if ((el as HTMLElement).hidden || (!this.finished && changed.has(el))) continue;
       pool.set(key, [...(pool.get(key) ?? []), el]);
     }
     this.parts = [];
@@ -91,11 +97,13 @@ export class Stage {
     }
     this.title.replaceWith(heading);
     this.title = heading;
+    this.tops = [heading];
 
     let next = this.body.firstChild;
     for (const block of blocks) {
       const el = (changes(block) ? undefined : pool.get(block.key)?.shift()) ?? this.build(block);
       this.shown.set(el, block.key);
+      this.tops.push(el as HTMLElement);
       if (el === next) next = next.nextSibling;
       else this.body.insertBefore(el, next);
     }
@@ -104,6 +112,8 @@ export class Stage {
       next.remove();
       next = rest;
     }
+    // The old version still stands as it was, so the caret does too.
+    if (pointed) this.body.append(this.caret);
     this.draw(moment);
   }
 
@@ -121,8 +131,8 @@ export class Stage {
     this.parts.push({
       block,
       el,
-      from: Math.min(...moving.map((u) => u.from)),
-      to: Math.max(...moving.map((u) => u.to)),
+      from: Math.min(...moving.map((u) => Math.min(u.from, u.swap))),
+      to: Math.max(...moving.map((u) => Math.max(u.to, u.swap))) + 1,
       images: new Map(),
       change: block.state && !parentState ? (block.state === 1 ? 'new' : 'gone') : undefined,
     });
@@ -135,7 +145,9 @@ export class Stage {
     this.title.classList.toggle('playback-marked', Boolean(moment.marked));
     for (const part of this.parts) {
       const { block, el, from, to } = part;
-      el.hidden = !shows(block, moment);
+      el.hidden = !laid(block, moment);
+      el.classList.toggle('playback-ghost', !seen(block, moment));
+      if (!el.classList.length) el.removeAttribute('class');
       if (moment.marked && part.change) el.dataset.change = part.change;
       else delete el.dataset.change;
       if (block.kind === 'box') continue;
@@ -146,6 +158,93 @@ export class Stage {
       part.drawn = drawn;
       el.replaceChildren(...this.content(part, contentAt(block, { ...moment, caret })));
     }
+    this.point(moment);
+  }
+
+  // Shows the word's letters so far and stands the caret after them. The word itself is there
+  // whole, under a mask, so it takes the same room from its first letter to its last.
+  private point({ caret, ...moment }: Moment): void {
+    if (!caret) return this.caret.remove();
+    const word =
+      this.title.querySelector<HTMLElement>('.playback-here') ??
+      this.body.querySelector<HTMLElement>('.playback-here');
+    // Not there yet: the caret waits where it was.
+    if (!word) return;
+    const letters = lettersOf(caret, moment);
+    const text = document.createTreeWalker(word, NodeFilter.SHOW_TEXT).nextNode() as Text | null;
+    const range = document.createRange();
+    const box = (from: number, to: number) => {
+      range.setStart(text!, from);
+      range.setEnd(text!, to);
+      return [...range.getClientRects()];
+    };
+    const end = text?.data.trimEnd().length ?? 0;
+    let at = word.getBoundingClientRect();
+    let left = at.left;
+    if (text && end) {
+      const [first, last] = [box(0, 1)[0], box(end - 1, end).at(-1)];
+      const next = letters < end ? box(letters, letters + 1)[0] : last;
+      if (!first || !last || !next) return;
+      const backwards = first.top === last.top && first.left > last.left; // right to left
+      at = next;
+      left = letters < end === backwards ? next.right : next.left;
+      if (letters && letters < end) {
+        const shown = box(0, letters).reduce((sum, { width }) => sum + width, 0);
+        word.style.maskImage =
+          `linear-gradient(to ${backwards ? 'left' : 'right'}, #000 ${shown}px, transparent ${shown}px)`;
+      }
+    }
+    const home = this.body.getBoundingClientRect();
+    this.caret.style.left = `${left - home.left}px`;
+    this.caret.style.top = `${at.top - home.top}px`;
+    this.caret.style.height = `${at.height}px`;
+    this.body.append(this.caret);
+  }
+
+  // Draws other moments to measure them, between two paints, and leaves the caret where it was.
+  // Draw the real moment after.
+  ahead<T>(measure: () => T): T {
+    const { cssText } = this.caret.style;
+    const there = this.caret.isConnected;
+    const found = measure();
+    this.caret.style.cssText = cssText;
+    if (there) this.body.append(this.caret);
+    else this.caret.remove();
+    return found;
+  }
+
+  // Where on the page the caret is at a moment.
+  probe(moment: Moment): { top: number; bottom: number } | undefined {
+    this.draw(moment);
+    if (!this.caret.isConnected) return undefined;
+    const { top, bottom } = this.caret.getBoundingClientRect();
+    return { top: top + window.scrollY, bottom: bottom + window.scrollY };
+  }
+
+  height(): number {
+    return this.body.parentElement!.getBoundingClientRect().height;
+  }
+
+  // Pushes what follows an edit down, on top of the gap it has: for each play, by how much.
+  space(pushes: Map<Play, number> = new Map()): void {
+    for (const el of this.spaced) {
+      el.style.marginTop = '';
+      if (!el.getAttribute('style')) el.removeAttribute('style');
+    }
+    const margins = new Map<HTMLElement, number>();
+    for (const [{ below }, push] of pushes) {
+      const title = below === 1;
+      const under = title ? undefined : this.tops.slice(below).find((el) => !el.hidden);
+      const next = under ?? (title ? this.title : this.body).nextElementSibling;
+      if (!(next instanceof HTMLElement)) continue;
+      const above = title ? this.title : this.tops.slice(1, below).findLast((el) => !el.hidden);
+      const gap = above
+        ? next.getBoundingClientRect().top - above.getBoundingClientRect().bottom
+        : parseFloat(getComputedStyle(next).marginTop);
+      margins.set(next, (margins.get(next) ?? gap) + push);
+    }
+    for (const [el, margin] of margins) el.style.marginTop = `${margin}px`;
+    this.spaced = [...margins.keys()];
   }
 
   private content(part: Part, trees: Tree[]): Node[] {

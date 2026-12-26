@@ -3,7 +3,14 @@
 // put back after.
 import { type Moment, type Tree, toBlocks } from '../player/model.ts';
 import type { Playback } from '../player/data.ts';
-import { type Step, type Version, caretAt, schedule } from '../player/schedule.ts';
+import {
+  type Play, type Step, type Version,
+  PACE, caretAt, playAt, schedule,
+} from '../player/schedule.ts';
+import {
+  type Drift, type Gap, type Span,
+  addGap, drift, glide, landing, pushes, turn,
+} from '../player/scroll.ts';
 import { Stage, toTree } from '../player/stage.ts';
 
 const find = <T extends HTMLElement>(selector: string, root: ParentNode = document) =>
@@ -17,7 +24,8 @@ const slider = find<HTMLInputElement>('.playback-slider', bar);
 const playButton = find<HTMLButtonElement>('.playback-play', bar);
 const previous = find<HTMLButtonElement>('.playback-previous', bar);
 const next = find<HTMLButtonElement>('.playback-next', bar);
-const speedButton = find<HTMLButtonElement>('.playback-speed', bar);
+const speedMenu = find<HTMLSelectElement>('.playback-speed', bar);
+const speedLabel = speedMenu.parentElement!;
 const followButton = find<HTMLButtonElement>('.playback-follow', bar);
 const closeButton = find<HTMLButtonElement>('.playback-close', bar);
 const liveBody = find('.post-body');
@@ -29,11 +37,32 @@ const trees = (nodes: Iterable<Node>) => [...nodes].map(toTree).filter((tree) =>
 const live = trees(liveBody.childNodes);
 const images = trees(liveBody.querySelectorAll('img'));
 
-const SPEEDS = [1, 2, 4];
-
 let steps: Step[] | undefined;
 let names: string[] = []; // what the status line says at each step
 let notes = 0; // the steps before version 1
+
+// Where a play happens on the page.
+interface Place extends Span {
+  typed?: number; // the end of its new words
+}
+// The play the page is scrolled for, and the page's way to it.
+interface Plan {
+  play: Play;
+  typed?: number;
+  from: number;
+  to: number;
+  leaves: number; // in the step's time
+  lands: number;
+  landed: boolean;
+}
+let plan: Plan | undefined;
+let gaps: Gap<Play>[] = []; // the step's
+let heights = new Map<Play, number>(); // the text's, once the play has its new words
+let places = new Map<Play, Place | undefined>();
+let page: Drift = { y: 0, speed: 0 };
+let moved = { by: 0, at: 0 }; // the page's last movement
+let grown = { by: 0, at: 0 }; // and the text's
+let wait = 0; // before either turns round, in real time
 let stage: Stage | undefined; // there while the player is open
 
 let at = 0; // the step, and the time in it at 1x
@@ -45,14 +74,13 @@ let frame = 0;
 let last = 0;
 
 let following = true;
-let gliding = false;
 let scrolledTo = 0; // where the player last left the page
 let origin = 0; // where the reader was
 
 // ---- The data
 
-async function load(): Promise<Step[]> {
-  const response = await fetch(opener.dataset.src!);
+async function load(signal: AbortSignal): Promise<Step[]> {
+  const response = await fetch(opener.dataset.src!, { signal });
   if (!response.ok) throw new Error(String(response.status));
   const data: Playback = await response.json();
 
@@ -104,8 +132,18 @@ function moment(): Moment {
 function show(step: number, atTime: number): void {
   at = step;
   time = atTime;
+  measureAgain();
+  stage!.space();
   stage!.load(steps![at], moment());
   controls();
+}
+
+function measureAgain(): void {
+  plan = undefined;
+  gaps = [];
+  heights = new Map();
+  places = new Map();
+  wait = 0;
 }
 
 function say(text: string): void {
@@ -115,21 +153,19 @@ function say(text: string): void {
 function controls(): void {
   const still = reduced.matches;
   say(ended ? `The end: the post as published, ${published}` : names[at]);
-  slider.max = String(steps!.length - notes);
-  slider.value = String(Math.max(1, at + 1 - notes));
+  slider.max = String(steps!.length);
+  slider.value = String(at + 1);
   slider.setAttribute('aria-valuetext', status.textContent);
   playButton.textContent = ended ? 'Replay' : playing ? 'Pause' : 'Play';
   playButton.hidden = still && !ended;
-  speedButton.hidden = still || ended;
-  speedButton.textContent = `${speed}x`;
-  speedButton.ariaLabel = `Speed: ${speed}x`;
+  speedLabel.hidden = still || ended;
   followButton.hidden = still || following || ended;
   closeButton.textContent = ended ? 'Back to the post' : 'Close';
   previous.ariaDisabled = String(at === 0 && !ended);
   next.ariaDisabled = String(ended);
   // A focused button that just left hands its focus on.
   const focused = document.activeElement;
-  if (focused instanceof HTMLElement && bar.contains(focused) && focused.hidden) {
+  if (focused instanceof HTMLElement && bar.contains(focused) && focused.closest('[hidden]')) {
     (playButton.hidden ? closeButton : playButton).focus({ preventScroll: true });
   }
 }
@@ -150,13 +186,101 @@ function tick(now: number): void {
   noticeScroll();
   const passed = Math.min(100, Math.max(0, now - last));
   last = now;
-  time += passed * speed;
+  if (wait > 0) wait -= passed;
+  else time += passed * speed;
   const step = steps![at];
-  if (time < step.length) stage!.draw(moment());
-  else if (at < steps!.length - 1) show(at + 1, time - step.length);
-  else return finish();
+  if (time >= step.length) {
+    if (at === steps!.length - 1) return finish();
+    show(at + 1, time - step.length);
+  }
+  const play = playAt(steps![at], time);
+  // Measuring can leave the page too short for a moment, and the browser then scrolls it.
+  const y = window.scrollY;
+  if (play && play !== plan?.play) prepare(play, y);
+  stage!.draw(moment());
+  // The text below an edit moves once, and smoothly.
+  stage!.space(pushes(gaps, time, ({ swap }) => time > swap));
+  const moving = gaps.find(({ from, to }) => time > from && time < to);
+  if (moving) grown = { by: moving.opens ? 1 : -1, at: now };
+  if (window.scrollY !== y) scrollTo(y);
   follow(passed);
   frame = requestAnimationFrame(tick);
+}
+
+// Looks ahead, between two paints: how the text will stand once the edit has its new words.
+function prepare(play: Play, y: number): void {
+  stage!.space();
+  const step = steps![at];
+  const later = step.plays.slice(step.plays.indexOf(play) + 1);
+  const heightAt = (t: number) => {
+    stage!.draw({ t, done: false });
+    return stage!.height();
+  };
+  const after = (one: Play) => {
+    if (!heights.has(one)) heights.set(one, heightAt(one.swap + 0.01));
+    return heights.get(one)!;
+  };
+  // From where the caret first stands to where it ends up.
+  const measure = ({ start, swap, words }: Play): Place | undefined => {
+    const old = words.filter((u) => u.state === -1);
+    const fresh = words.filter((u) => u.state === 1);
+    const spots = [
+      ...[old.at(-1), old[0]].map((caret) => caret && stage!.probe({ t: start, done: false, caret })),
+      ...[fresh[0], fresh.at(-1)].map((caret) => caret && stage!.probe({ t: swap + 0.01, done: false, caret })),
+    ].filter((spot) => spot !== undefined);
+    if (!spots.length) return undefined;
+    return {
+      top: spots[0].top,
+      bottom: Math.max(...spots.map((spot) => spot.bottom)),
+      typed: fresh.length ? spots.at(-1)!.bottom : undefined,
+    };
+  };
+  const place = (one: Play) => {
+    if (!places.has(one)) places.set(one, measure(one));
+    return places.get(one);
+  };
+
+  let grows = 0;
+  plan = stage!.ahead(() => {
+    grows = after(play) - heightAt(play.start);
+    const soon = later.filter((one) => one.swap < play.swap + 3000);
+    const next = soon.find((one, i) => Math.abs(after(one) - after(soon[i - 1] ?? play)) > 0.1);
+    gaps = addGap(gaps, {
+      under: play,
+      grows,
+      start: Math.max(play.start, time),
+      swap: play.swap,
+      space: PACE.space,
+      next: next && { grows: after(next) - after(play), swap: next.swap },
+      length: step.length,
+    });
+    const edit = place(play);
+    const close = later.slice(0, 4);
+    const others = close.map(place).filter((one) => one !== undefined);
+    // The end of the page may be about to move up.
+    const shorter = Math.min(0, ...close.map((one) => after(one) - after(play)));
+    heightAt(play.swap + 0.01);
+    const view = { ...room(), most: Math.max(0, room().most + shorter) };
+    // Typing that goes on past the window is followed; only what is erased has to be in it.
+    const old = play.words.some((u) => u.state === -1);
+    const first = edit && !old ? { ...edit, bottom: edit.top } : edit;
+    return {
+      play,
+      typed: edit?.typed,
+      from: y,
+      to: edit ? landing(first!, [edit, ...others], y, view) : y,
+      leaves: Math.max(time, play.start),
+      lands: Math.max(time + 1, play.arrive),
+      landed: false,
+    };
+  });
+  const now = performance.now();
+  const gap = gaps.find(({ under }) => under === play);
+  const until = gap ? (gap.from - time) / speed : 0;
+  wait = Math.max(
+    following ? turn(plan.to - y, moved.by, now - moved.at) : 0,
+    turn(grows, grown.by, now - grown.at + until),
+  );
 }
 
 function finish(): void {
@@ -182,34 +306,63 @@ function scrollTo(top: number): void {
   scrolledTo = window.scrollY;
 }
 
-const room = () => window.innerHeight - bar.offsetHeight;
+const room = () => ({
+  room: window.innerHeight - bar.offsetHeight,
+  most: Math.floor(document.documentElement.scrollHeight - window.innerHeight),
+});
+
+// Moves the page while it plays.
+function steer(top: number): void {
+  const by = top - window.scrollY;
+  if (!by) return;
+  scrollTo(top);
+  moved = { by, at: performance.now() };
+}
 
 function reveal(target: Element | null): void {
   const box = target?.getBoundingClientRect();
-  if (box && (box.top < 0 || box.top > room() * 0.8)) scrollTo(window.scrollY + box.top - room() * 0.4);
-  else scrolledTo = window.scrollY;
+  const y = window.scrollY;
+  if (box) scrollTo(landing({ top: box.top + y, bottom: box.bottom + y }, [], y, room()));
+  else scrolledTo = y;
 }
 
-// Keeps the caret in the middle of the window, moving only when it nears an edge.
 function follow(passed: number): void {
-  if (!following) return;
+  if (!following || !plan) return;
+  const { play, from, to, leaves, lands, typed } = plan;
+  if (!plan.landed) {
+    page = { y: Math.round(glide(from, to, (time - leaves) / (lands - leaves))), speed: 0 };
+    steer(page.y);
+    plan.landed = time >= lands;
+    return;
+  }
   const caret = document.querySelector('.playback-caret')?.getBoundingClientRect();
-  if (!caret) return;
-  const off = caret.top - room() * 0.42;
-  if (Math.abs(off) > room() * 0.22) gliding = true;
-  if (Math.abs(off) < 4) gliding = false;
-  if (gliding) scrollTo(window.scrollY + off * (1 - Math.exp(-passed / 140)));
-  // The text's height changes as it plays, which can move the page by itself.
-  else scrolledTo = window.scrollY;
+  if (!caret || !typed || time <= play.swap || time >= play.end) return;
+  const moves = drift(page, passed, caret.bottom + window.scrollY, typed, (play.end - time) / speed, room());
+  if (turn(moves.y - page.y, moved.by, performance.now() - moved.at)) return;
+  if (Math.round(moves.y) !== Math.round(page.y)) steer(Math.round(moves.y));
+  page = moves;
 }
 
 function setFollowing(on: boolean): void {
   following = on;
   scrolledTo = window.scrollY;
-  gliding = on;
   // Following steers the page itself; without it, the browser holds the reader's place.
   document.documentElement.classList.toggle('playback-following', on);
   controls();
+}
+
+// Goes back to where the typing is.
+function catchUp(): void {
+  setFollowing(true);
+  const caret = document.querySelector('.playback-caret');
+  if (!playing || !plan || !caret) return reveal(caret);
+  const { top, bottom } = caret.getBoundingClientRect();
+  const y = window.scrollY;
+  plan.from = y;
+  plan.to = landing({ top: top + y, bottom: bottom + y }, [], y, room());
+  plan.leaves = time;
+  plan.lands = time + 400 * speed;
+  plan.landed = false;
 }
 
 // The page is somewhere the player did not put it: the reader scrolled.
@@ -232,17 +385,31 @@ function swap(on: boolean): void {
   }
 }
 
+let loading: AbortController | undefined;
+let leaving: Promise<void> | undefined; // the browser on its way back from the player's entry
+
 async function open(): Promise<void> {
-  if (stage || opener.ariaBusy === 'true') return;
+  if (stage || loading) return;
   problem.textContent = '';
   opener.ariaBusy = 'true';
+  loading = new AbortController();
+  const { signal } = loading;
+  const pressedAt = window.scrollY;
   try {
-    steps ??= await load();
+    steps ??= await load(signal);
+    await leaving;
   } catch {
-    problem.textContent = 'The history didn’t load. Please try again.';
+    if (!signal.aborted) problem.textContent = 'The history didn’t load. Please try again.';
     return;
   } finally {
+    loading = undefined;
     opener.ariaBusy = 'false';
+  }
+  if (signal.aborted) return;
+  // The reader went on while it loaded: leave them where they are.
+  if (Math.abs(window.scrollY - pressedAt) > 40 || document.querySelector('dialog[open]')) {
+    problem.textContent = 'The history has loaded. Press the button again to watch.';
+    return;
   }
   origin = window.scrollY;
   stage = new Stage(liveTitle, liveBody);
@@ -272,10 +439,21 @@ function close(): void {
   bar.hidden = true;
   opener.classList.remove('playback-away');
   document.documentElement.classList.remove('playback-open', 'playback-following');
-  if (history.state?.playback) history.back();
+  if (history.state?.playback) {
+    leaving = new Promise((resolve) => {
+      window.addEventListener('popstate', () => resolve(), { once: true });
+      setTimeout(resolve, 1000);
+    });
+    history.back();
+  }
   window.scrollTo({ top: origin, behavior: 'instant' });
   opener.focus({ preventScroll: true });
 }
+
+// A page reloaded, or come back to, with the player open: it is closed now.
+if (history.state?.playback) history.replaceState({ ...history.state, playback: undefined }, '');
+// Escape closes an open menu, not the player with it.
+const OPEN = CSS.supports('selector(:open)') ? ':open' : ':not(*)';
 
 opener.addEventListener('click', open);
 closeButton.addEventListener('click', close);
@@ -283,7 +461,9 @@ window.addEventListener('popstate', () => {
   if (!history.state?.playback) close();
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && stage) close();
+  if (event.key !== 'Escape' || speedMenu.matches(OPEN)) return;
+  loading?.abort();
+  close();
 });
 
 playButton.addEventListener('click', () => {
@@ -296,21 +476,18 @@ previous.addEventListener('click', () => {
 next.addEventListener('click', () => {
   if (next.ariaDisabled !== 'true') go(at + 1);
 });
-slider.addEventListener('input', () => go(Number(slider.value) - 1 + notes));
-speedButton.addEventListener('click', () => {
-  speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
-  controls();
+slider.addEventListener('input', () => go(Number(slider.value) - 1));
+speedMenu.addEventListener('change', () => {
+  speed = Number(speedMenu.value);
 });
-followButton.addEventListener('click', () => {
-  setFollowing(true);
-  if (!playing) reveal(document.querySelector('.playback-caret'));
-});
+followButton.addEventListener('click', catchUp);
 
 new ResizeObserver(() => {
   document.documentElement.style.setProperty('--playback-bar', `${bar.offsetHeight}px`);
 }).observe(bar);
 window.addEventListener('scroll', noticeScroll, { passive: true });
 window.addEventListener('resize', () => {
+  measureAgain();
   scrolledTo = window.scrollY;
 });
 reduced.addEventListener('change', () => {

@@ -26,7 +26,7 @@ export interface Unit {
   old?: string; // a kept word's text in the old version, where its space differs
   from: number; // when a new word is typed or an old one erased (schedule.ts)
   to: number;
-  ready?: number; // when its element appears, if before the first letter
+  swap: number; // when its edit's old words give up their place and the new ones take theirs
 }
 
 interface Placed {
@@ -35,6 +35,7 @@ interface Placed {
   key: string;
   from: number;
   to: number;
+  swap: number;
 }
 // A paragraph-like element, or (no `t`) text sitting directly between blocks.
 export interface Leaf extends Placed {
@@ -60,12 +61,12 @@ const isBlock = (node: Tree) => typeof node !== 'string' && BLOCKS.has(node.t);
 const holdsBlock = (node: Tree): boolean =>
   typeof node !== 'string' && (node.c ?? []).some((kid) => isBlock(kid) || holdsBlock(kid));
 
-const placed = (key: string) => ({ state: 0 as State, key, from: 0, to: 0 });
+const placed = (key: string) => ({ state: 0 as State, key, from: 0, to: 0, swap: 0 });
 
 function unit(text: string, marks: Mark[], atom?: Tree): Unit {
   const word = atom === undefined ? text.trim() || (text && ' ') : JSON.stringify(atom);
   const key = JSON.stringify([marks, word, atom !== undefined]);
-  return { text, atom, marks, key, state: 0, from: 0, to: 0 };
+  return { text, atom, marks, key, state: 0, from: 0, to: 0, swap: 0 };
 }
 
 function units(nodes: Tree[], marks: Mark[] = []): Unit[] {
@@ -281,43 +282,64 @@ export function changes(block: Block): boolean {
 
 // ---- Showing the merged tree at a moment.
 
-export const CARET: Tree = { t: 'span', a: { class: 'playback-caret' } };
+// Text that has its place in the layout and is not seen yet, or no longer. Words are laid out
+// whole, so typing one never changes where a line breaks.
+const GHOST: Mark = { t: 'span', a: { class: 'playback-ghost' } };
 
 export interface Moment {
   t: number;
   done: boolean; // the step is over: the new version, exactly
-  caret?: Unit; // the word the caret stands behind
+  caret?: Unit; // the word the caret is in: it gets an element of its own (`HERE`)
   marked?: boolean; // reduced motion: show old and new together, marked
 }
 
-export function shows(block: Block, { t, done, marked }: Moment): boolean {
-  if (marked) return true;
-  if (block.state === 1) return done || t >= block.from;
-  return block.state === 0 || (!done && t < block.to);
+const HERE: Mark = { t: 'span', a: { class: 'playback-here' } };
+
+// Whether a word or a block has a place in the layout. An edit's old words keep theirs until
+// the last is erased; then the new ones get theirs, all at once.
+export function laid({ state, swap }: Unit | Block, { t, done, marked }: Moment): boolean {
+  if (marked || state === 0) return true;
+  if (done) return state === 1;
+  return state === 1 ? t > swap : t <= swap;
 }
 
-// How much of a word is showing.
-function visibleText(u: Unit, { t, done, marked }: Moment): string {
-  if (u.state === 0) return !done && u.old && u.old.length > u.text.length ? u.old : u.text;
-  // An old last word has no space after it; the new text beside it needs one.
-  if (marked) return u.state === -1 && /\S$/.test(u.text) ? `${u.text} ` : u.text;
-  if (done) return u.state === 1 ? u.text : '';
+// Whether anything of a block that has its place is to be seen: a list item's bullet waits for
+// the first letter.
+export function seen(block: Block, { t, done, marked }: Moment): boolean {
+  if (marked || done || block.state === 0) return true;
+  return block.state === 1 ? t >= block.from : t < block.to;
+}
+
+// How many of a word's letters are showing.
+export function lettersOf(u: Unit, { t, done, marked }: Moment): number {
+  if (u.state === 0 || marked || done) return u.text.length;
   const share = u.to > u.from ? Math.min(1, Math.max(0, (t - u.from) / (u.to - u.from))) : Number(t >= u.to);
   const length = u.text.length;
   let cut = u.state === 1 ? Math.floor(length * share) : length - Math.floor(length * share);
   // Never half of a surrogate pair.
   if (/[\uD800-\uDBFF]/.test(u.text[cut - 1] ?? '')) cut++;
-  return u.text.slice(0, cut);
+  return cut;
 }
 
 function showsAtom(u: Unit, { t, done, marked }: Moment): boolean {
-  if (u.state === 0 || marked) return true;
-  if (done) return u.state === 1;
+  if (u.state === 0 || marked || done) return true;
   return u.state === 1 ? t >= u.to : t < u.from;
 }
 
 const INS: Mark = { t: 'ins' };
 const DEL: Mark = { t: 'del' };
+const REMOVED: Mark = { t: 'span', a: { class: 'playback-removed' } };
+
+const isGhost = (tree: Tree) => typeof tree !== 'string' && tree.a?.class === GHOST.a!.class;
+
+// An inline element with nothing to see in it is a ghost whole: no underline, no background.
+function quiet(trees: Tree[]): Tree[] {
+  return trees.map((tree) => {
+    if (typeof tree === 'string' || isGhost(tree) || !tree.c?.length) return tree;
+    const c = quiet(tree.c);
+    return c.every(isGhost) ? { ...GHOST, c: [{ ...tree, c }] } : { ...tree, c };
+  });
+}
 
 // A leaf's content at a moment: neighbouring words in the same inline element share it.
 export function contentAt(block: Leaf, moment: Moment): Tree[] {
@@ -340,23 +362,30 @@ export function contentAt(block: Leaf, moment: Moment): Tree[] {
   for (const u of block.units) {
     // A block new or gone as a whole is marked as one (stage.ts), not word by word.
     const alone = moment.marked && u.state && !(block.state && block.t);
-    const marks = alone ? [u.state === 1 ? INS : DEL, ...u.marks] : u.marks;
+    const marks = alone ? [u.state === 1 ? INS : DEL, ...u.marks] : [...u.marks];
+    if (!laid(u, moment)) continue;
+    if (u === moment.caret) marks.push(HERE);
     if (u.atom !== undefined) {
-      if (showsAtom(u, moment)) put(marks, u.atom);
-    } else {
-      const text = visibleText(u, moment);
-      if (text) put(marks, text);
+      const picture = typeof u.atom !== 'string' && ['img', 'picture'].includes(u.atom.t);
+      if (moment.marked && u.state === -1 && picture) {
+        put([...marks, REMOVED], u.atom);
+        put([...marks, REMOVED], 'Picture removed');
+      } else put(showsAtom(u, moment) ? marks : [...marks, GHOST], u.atom);
+      continue;
     }
-    if (u === moment.caret) put(u.marks, CARET);
+    const text = !moment.done && u.old && u.old.length > u.text.length ? u.old : u.text;
+    // The word being typed is laid out whole too; the page masks the rest of it (stage.ts).
+    if (text || u === moment.caret) put(lettersOf(u, moment) || !text.trim() ? marks : [...marks, GHOST], text);
   }
-  return root;
+  return moment.done || moment.marked ? root : quiet(root);
 }
 
 // The whole tree at a moment, as plain nodes.
 export function treeAt(blocks: Block[], moment: Moment): Tree[] {
   return blocks.flatMap((block): Tree[] => {
-    if (!shows(block, moment)) return [];
-    const c = block.kind === 'box' ? treeAt(block.kids, moment) : contentAt(block, moment);
+    if (!laid(block, moment)) return [];
+    const inside = block.kind === 'box' ? treeAt(block.kids, moment) : contentAt(block, moment);
+    const c = seen(block, moment) ? inside : [{ ...GHOST, c: inside }];
     if (!block.t) return c;
     return [block.a ? { t: block.t, a: block.a, c } : { t: block.t, c }];
   });
