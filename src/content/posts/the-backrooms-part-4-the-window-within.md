@@ -3,6 +3,7 @@ title: "The Backrooms, Part 4: The Window Within"
 description: "The last of my Backrooms posts: Mary, the tables she keeps ending up at, how she gets out of a place that only copies, what the ending shows, and what coming back does to you."
 date: 2026-11-09
 tags: ["film", "backrooms", "horror", "occult"]
+playback: true
 ---
 
 This is the last of four posts about the *Backrooms* film. [Part 1](/blog/posts/the-backrooms-part-1-the-degrading-fractal/) was the first night: everything it reminded me of, and the degrading fractal underneath. [Part 2](/blog/posts/the-backrooms-part-2-the-one-thing-it-cant-do/) followed that pattern down into the Abyss and through Clark's story, up to the moment the pirate copy of him takes him. [Part 3](/blog/posts/the-backrooms-part-3-every-place-that-ever-was/) was about the place itself and Async, the research institute watching it. This one is Mary's, and after Part 3's jumping around, it follows her in order up to the end of the film, then steps back to what it all means. Same as before: the ideas are mine unless I say they're Claude's, and there are spoilers for the whole film.
