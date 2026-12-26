@@ -11,6 +11,10 @@ Astro static site, deployed to GitHub Pages as a **project site** at lbds137.git
   Search Console (or a root-repo line), not this file.
 - Posts live in `src/content/posts/*.md` (schema in `src/content.config.ts`). Every post gets a
   deadname pass before it is committed: the repo is public.
+- Stills: put the image in `public/stills/<post-slug>/` and link a phrase to it with a title,
+  `[the phrase](/blog/stills/<post-slug>/name.jpg "Caption")` (write the `/blog/`: the plugin,
+  `src/stills.ts`, matches on it). The link opens in a lightbox; the title is the caption and the
+  image's alt text, so make it describe the picture.
 - Node 24, pnpm 10 (`packageManager` pin). `pnpm build` = `astro check && pnpm test && astro build`
   (withastro/action runs it in CI); `pnpm test` = `vitest run`, tests next to the code
   (`src/lib.test.ts`).

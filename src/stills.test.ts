@@ -1,0 +1,53 @@
+import type { Element, Root } from 'hast';
+import { describe, expect, it } from 'vitest';
+import { rehypeStills } from './stills';
+
+function run(properties: Element['properties'], base = '/blog') {
+  const a: Element = { type: 'element', tagName: 'a', properties, children: [] };
+  const tree: Root = { type: 'root', children: [a] };
+  const file: Parameters<ReturnType<typeof rehypeStills>>[1] = { data: {} };
+  rehypeStills({ base })(tree, file);
+  return { properties: a.properties, data: file.data };
+}
+
+const href = '/blog/stills/a-post/frame.jpg';
+
+describe('rehypeStills', () => {
+  it('marks a still link, moving the title to the caption', () => {
+    const { properties, data } = run({ href, title: 'A caption' });
+    expect(properties).toEqual({
+      href,
+      className: ['still'],
+      dataStill: '',
+      dataCaption: 'A caption',
+    });
+    expect(data.astro).toEqual({ frontmatter: { hasStills: true } });
+  });
+
+  it('marks a link with no title, without a caption', () => {
+    expect(run({ href }).properties).toEqual({ href, className: ['still'], dataStill: '' });
+  });
+
+  it('keeps the classes a link already has', () => {
+    expect(run({ href, className: ['x'] }).properties.className).toEqual(['x', 'still']);
+  });
+
+  it('takes the base with or without its trailing slash, and any image extension', () => {
+    expect(run({ href: '/blog/stills/p/a.WEBP' }, '/blog/').properties.dataStill).toBe('');
+  });
+
+  it.each([
+    'https://example.com/blog/stills/p/a.jpg',
+    '//example.com/blog/stills/p/a.jpg',
+    '/blog/stills/../a.jpg',
+    '/blog/stills/p/%2e%2e/%2E%2E/a.jpg',
+    '/blog/stills/p/a.jpg?x=1',
+    '/blog/stills/p/notes.html',
+    '/blog/other/a.jpg',
+    '/stills/p/a.jpg',
+  ])('leaves %s alone', (other) => {
+    const { properties, data } = run({ href: other, title: 't' });
+    expect(properties).toEqual({ href: other, title: 't' });
+    expect(data.astro).toBeUndefined();
+  });
+});
