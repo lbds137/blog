@@ -1,0 +1,22 @@
+---
+// The dialog for a post's stills (src/stills.ts marks the links). Rendered only on posts that
+// have one; its styles are in global.css.
+import script from '../scripts/lightbox.js?url&no-inline';
+---
+
+<dialog class="lightbox" aria-label="Still viewer">
+  <div class="lightbox-top">
+    <span class="lightbox-count" aria-live="polite"></span>
+    <button type="button" class="lightbox-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg></button>
+  </div>
+  <div class="lightbox-stage">
+    <img alt="" />
+    <p class="lightbox-error" hidden>This image didn’t load. <a href="">Open the image file</a></p>
+  </div>
+  <div class="lightbox-bottom">
+    <button type="button" class="lightbox-prev" aria-label="Previous still"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg></button>
+    <p class="lightbox-caption" aria-live="polite"></p>
+    <button type="button" class="lightbox-next" aria-label="Next still"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg></button>
+  </div>
+</dialog>
+<script is:inline type="module" src={script}></script>

@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
+import Lightbox from '../../components/Lightbox.astro';
 import Base from '../../layouts/Base.astro';
 import { formatDate, postDescription, postTitle, url } from '../../lib';
 import { SITE_TITLE } from '../../site';
@@ -11,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, remarkPluginFrontmatter } = await render(post);
 // Without a front-matter image, the preview is the post's generated card (src/pages/og/).
 const img = post.data.image
   ? await getImage({
@@ -68,4 +69,5 @@ const title = postTitle(post);
       )
     }
   </article>
+  {remarkPluginFrontmatter.hasStills && <Lightbox />}
 </Base>
