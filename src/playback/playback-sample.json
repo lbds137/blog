@@ -1,0 +1,438 @@
+{
+ "generator": "history2json.py",
+ "before": [
+  {
+   "date": "2031-02-27",
+   "text": "An island where everyone tells the time by the *ferry's horn*."
+  }
+ ],
+ "versions": [
+  {
+   "date": "2031-03-02",
+   "edits": [
+    {
+     "at": 0,
+     "delete": 0,
+     "insert": [
+      "Notes ",
+      "on ",
+      "a ",
+      "ferry\n\n",
+      "The ",
+      "ferry ",
+      "to ",
+      "Pell ",
+      "Island ",
+      "runs ",
+      "twice ",
+      "a ",
+      "day, ",
+      "and ",
+      "nobody ",
+      "who ",
+      "lives ",
+      "there ",
+      "has ",
+      "ever ",
+      "checked ",
+      "the ",
+      "timetable."
+     ]
+    }
+   ],
+   "title": true,
+   "label": "first notes"
+  },
+  {
+   "date": "2031-03-03",
+   "edits": [
+    {
+     "at": 22,
+     "delete": 1,
+     "insert": [
+      "timetable.\n\n",
+      "They ",
+      "listen ",
+      "for ",
+      "the ",
+      "horn. ",
+      "It ",
+      "goes ",
+      "at ",
+      "seven ",
+      "and ",
+      "again ",
+      "at ",
+      "four, ",
+      "a ",
+      "long ",
+      "low ",
+      "note ",
+      "that ",
+      "rattles ",
+      "the ",
+      "cups ",
+      "on ",
+      "every ",
+      "shelf ",
+      "in ",
+      "the ",
+      "harbor ",
+      "cafe.\n\n",
+      "I ",
+      "should ",
+      "say ",
+      "something ",
+      "here ",
+      "about ",
+      "how ",
+      "ferries ",
+      "work, ",
+      "the ",
+      "engines ",
+      "and ",
+      "the ",
+      "ballast ",
+      "and ",
+      "so ",
+      "on, ",
+      "but ",
+      "I ",
+      "don't ",
+      "know ",
+      "much ",
+      "about ",
+      "any ",
+      "of ",
+      "it ",
+      "and ",
+      "the ",
+      "captain ",
+      "wouldn't ",
+      "tell ",
+      "me."
+     ]
+    }
+   ],
+   "title": true
+  },
+  {
+   "date": "2031-03-05",
+   "edits": [
+    {
+     "at": 51,
+     "delete": 0,
+     "insert": [
+      "![A ",
+      "sketch ",
+      "of ",
+      "the ",
+      "ferry](./images/sketch-that-was-never-kept.png)\n\n"
+     ]
+    },
+    {
+     "at": 87,
+     "delete": 1,
+     "insert": [
+      "me.\n\n",
+      "## ",
+      "What ",
+      "the ",
+      "boat ",
+      "carries\n\n",
+      "- ",
+      "mail, ",
+      "in ",
+      "a ",
+      "**red** ",
+      "sack\n",
+      "- ",
+      "flour ",
+      "and ",
+      "lamp ",
+      "oil\n",
+      "- ",
+      "one ",
+      "goat, ",
+      "most ",
+      "Tuesdays"
+     ]
+    }
+   ],
+   "title": true,
+   "label": "what it carries"
+  },
+  {
+   "date": "2031-03-08",
+   "edits": [
+    {
+     "at": 0,
+     "delete": 4,
+     "insert": [
+      "The ",
+      "Horn ",
+      "at ",
+      "Seven ",
+      "and ",
+      "Four\n\n"
+     ]
+    },
+    {
+     "at": 12,
+     "delete": 1,
+     "insert": [
+      "*twice* "
+     ]
+    },
+    {
+     "at": 22,
+     "delete": 1,
+     "insert": [
+      "needed "
+     ]
+    },
+    {
+     "at": 53,
+     "delete": 5,
+     "insert": []
+    },
+    {
+     "at": 105,
+     "delete": 1,
+     "insert": [
+      "Tuesdays\n\n",
+      "> ",
+      "The ",
+      "sea ",
+      "is ",
+      "only ",
+      "a ",
+      "road ",
+      "that ",
+      "hasn't ",
+      "made ",
+      "up ",
+      "its ",
+      "mind."
+     ]
+    }
+   ],
+   "title": true,
+   "label": "a real title"
+  },
+  {
+   "date": "2031-03-09",
+   "edits": [
+    {
+     "at": 37,
+     "delete": 3,
+     "insert": [
+      "four: ",
+      "one ",
+      "long, "
+     ]
+    },
+    {
+     "at": 49,
+     "delete": 1,
+     "insert": [
+      "of "
+     ]
+    },
+    {
+     "at": 51,
+     "delete": 11,
+     "insert": [
+      "[harbor ",
+      "cafe](https://example.com/cafe). ",
+      "\"That's "
+     ]
+    },
+    {
+     "at": 55,
+     "delete": 1,
+     "insert": [
+      "kettle,\" ",
+      "the ",
+      "cook ",
+      "likes ",
+      "to ",
+      "say, ",
+      "and ",
+      "puts ",
+      "the ",
+      "kettle ",
+      "on.\n\n",
+      "Fog ",
+      "days ",
+      "are ",
+      "different. ",
+      "The ",
+      "horn ",
+      "sounds ",
+      "every ",
+      "two ",
+      "minutes ",
+      "then, "
+     ]
+    },
+    {
+     "at": 79,
+     "delete": 13,
+     "insert": [
+      "whole ",
+      "island ",
+      "goes ",
+      "quiet ",
+      "between ",
+      "one ",
+      "note "
+     ]
+    },
+    {
+     "at": 88,
+     "delete": 4,
+     "insert": [
+      "next, ",
+      "the ",
+      "way ",
+      "you ",
+      "do ",
+      "when ",
+      "someone ",
+      "is ",
+      "about ",
+      "to ",
+      "finish ",
+      "a ",
+      "sentence.\n\n"
+     ]
+    }
+   ],
+   "title": true
+  },
+  {
+   "date": "2031-03-12",
+   "edits": [
+    {
+     "at": 101,
+     "delete": 0,
+     "insert": [
+      "![The ",
+      "ferry ",
+      "coming ",
+      "in, ",
+      "the ",
+      "hill ",
+      "behind ",
+      "it](./images/ferry.png ",
+      "\"The ",
+      "four ",
+      "o'clock ",
+      "boat\")\n\n"
+     ]
+    },
+    {
+     "at": 125,
+     "delete": 1,
+     "insert": [
+      "flour, ",
+      "lamp ",
+      "oil "
+     ]
+    },
+    {
+     "at": 129,
+     "delete": 2,
+     "insert": [
+      "library ",
+      "books\n"
+     ]
+    },
+    {
+     "at": 135,
+     "delete": 1,
+     "insert": [
+      "Tuesdays\n",
+      "- ",
+      "whoever ",
+      "missed ",
+      "the ",
+      "morning ",
+      "boat\n\n"
+     ]
+    },
+    {
+     "at": 154,
+     "delete": 1,
+     "insert": [
+      "mind.\n\n",
+      "Low ",
+      "note ",
+      "over ",
+      "the ",
+      "water,\n",
+      "cups ",
+      "on ",
+      "the ",
+      "shelf ",
+      "reply;\n",
+      "*home*, ",
+      "says ",
+      "the ",
+      "horn ",
+      "to ",
+      "the ",
+      "harbor,\n",
+      "*soon*, ",
+      "say ",
+      "the ",
+      "cups, ",
+      "*by ",
+      "and ",
+      "by*."
+     ]
+    }
+   ],
+   "title": true,
+   "label": "the poem"
+  },
+  {
+   "date": "2031-03-14",
+   "edits": [
+    {
+     "at": 178,
+     "delete": 1,
+     "insert": [
+      "by*.\n\n",
+      "So ",
+      "nobody ",
+      "checks ",
+      "the ",
+      "timetable. ",
+      "It ",
+      "hangs ",
+      "by ",
+      "the ",
+      "ticket ",
+      "window, ",
+      "sun-bleached ",
+      "and ",
+      "six ",
+      "years ",
+      "out ",
+      "of ",
+      "date, ",
+      "and ",
+      "it ",
+      "is ",
+      "still ",
+      "right."
+     ]
+    }
+   ],
+   "title": true,
+   "label": "the ending"
+  }
+ ]
+}
