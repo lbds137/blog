@@ -3,6 +3,7 @@ title: "How the Sausage Is Made"
 description: "Claude and I measured how much of my Backrooms series was in my own words (11%). Here's what that number does and doesn't mean, and what changes in how these posts get written."
 date: 2026-11-11
 tags: ["meta", "ai", "writing"]
+playback: true
 ---
 
 When I [picked this blog back up](/blog/posts/picking-this-back-up/), I said most new posts would be written with a lot of help from AI, specifically Claude, and that this only works if what goes up still sounds like me. My four posts on the [Backrooms film](/blog/posts/the-backrooms-part-1-the-degrading-fractal/) were the first real test of that. Now that the series is done, Claude and I went back and checked how it went, and the short version is that the ideas were mostly mine, but the sentences were mostly Claude's. So, in the interest of transparency and disclosure, this is how the sausage is made. In other contexts, that might turn you off from ever eating sausage again, but I just think it's interesting. In a world of non-disclosed AI slop everywhere, I think it's refreshing to have somebody who uses AI be transparent about their ideas and about how they use AI to convey those ideas.
