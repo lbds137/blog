@@ -3,6 +3,7 @@ title: "Obsession, Part 2: It Doesn't Matter to Me"
 description: "Bear has what he wished for. He does the right thing for about a day, and then he finds out exactly what he did, and he decides that it doesn't matter."
 date: 2026-12-27
 tags: ["film", "obsession", "horror"]
+playback: true
 ---
 
 [Last time](/blog/posts/obsession-part-1-the-wish-was-already-in-him/) I covered the first twenty minutes of *Obsession*, which end with Bear breaking a novelty toy called the One Wish Willow and wishing that his friend Nikki loved him more than anyone in the world. This post is about what he does once it works. The wish doesn't change Nikki's mind about him. It puts something else in charge of her body, which I'll call the copy, while the real Nikki is still in there somewhere and gets out for a few seconds at a time. The next post is about the two of them, so here I'm mostly going to follow Bear.
