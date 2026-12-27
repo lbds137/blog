@@ -90,6 +90,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    /* Sideways drags are the script's: a swipe changes the still. */
+    touch-action: pan-y pinch-zoom;
+    overflow: clip;
   }
 
   .lightbox-stage img {

@@ -71,6 +71,47 @@ dialog.addEventListener('keydown', (event) => {
   show(index + step);
 });
 
+// One finger sideways: left for the next still, right for the previous. The picture follows it.
+const SWIPE = 50; // px, the shortest that counts
+let from: { x: number; y: number } | undefined;
+let across = 0;
+
+function endSwipe() {
+  from = undefined;
+  across = 0;
+  img.style.translate = '';
+}
+
+// In a zoomed-in page a drag moves the page, as it does everywhere else.
+const zoomed = () => (visualViewport?.scale ?? 1) > 1.01;
+visualViewport?.addEventListener('resize', () => {
+  stage.style.touchAction = zoomed() ? 'auto' : '';
+});
+
+stage.addEventListener('touchstart', (event) => {
+  endSwipe();
+  if (links.length < 2 || event.touches.length > 1 || zoomed()) return;
+  from = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+}, { passive: true });
+stage.addEventListener('touchmove', (event) => {
+  if (!from) return;
+  if (event.touches.length > 1) {
+    endSwipe();
+    return;
+  }
+  const x = event.touches[0].clientX - from.x;
+  const y = event.touches[0].clientY - from.y;
+  across = Math.abs(x) > Math.abs(y) ? x : 0;
+  img.style.translate = `${across}px`;
+}, { passive: true });
+stage.addEventListener('touchend', () => {
+  const by = across;
+  endSwipe();
+  if (Math.abs(by) >= SWIPE) show(index - Math.sign(by));
+});
+stage.addEventListener('touchcancel', endSwipe);
+dialog.addEventListener('close', endSwipe);
+
 // The backdrop is whatever isn't the picture, the caption or a control. The press has to start
 // there too, so a drag that leaves the picture doesn't close it.
 const isBackdrop = (el: EventTarget | null) =>
