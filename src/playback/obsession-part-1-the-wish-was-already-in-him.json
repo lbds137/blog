@@ -5304,6 +5304,36 @@
     }
    ],
    "title": true
+  },
+  {
+   "date": "2026-12-27",
+   "edits": [
+    {
+     "at": 3199,
+     "delete": 1,
+     "insert": [
+      "[she "
+     ]
+    },
+    {
+     "at": 3201,
+     "delete": 1,
+     "insert": [
+      "asks](/blog/stills/obsession-part-1-the-wish-was-already-in-him/do-you-like-me.jpg ",
+      "\"Nikki ",
+      "at ",
+      "the ",
+      "car ",
+      "window, ",
+      "waiting ",
+      "for ",
+      "Bear ",
+      "to ",
+      "answer.\"): "
+     ]
+    }
+   ],
+   "title": true
   }
  ]
 }

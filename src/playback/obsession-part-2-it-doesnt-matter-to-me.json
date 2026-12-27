@@ -5460,6 +5460,129 @@
     }
    ],
    "title": true
+  },
+  {
+   "date": "2026-12-27",
+   "edits": [
+    {
+     "at": 2593,
+     "delete": 5,
+     "insert": [
+      "Polaroid, ",
+      "marked ",
+      "\u201cyou\u201d: ",
+      "a ",
+      "small ",
+      "figure ",
+      "with ",
+      "a ",
+      "heart ",
+      "drawn ",
+      "around ",
+      "it.\") "
+     ]
+    },
+    {
+     "at": 2623,
+     "delete": 1,
+     "insert": [
+      "one, ",
+      "marked "
+     ]
+    },
+    {
+     "at": 2626,
+     "delete": 1,
+     "insert": [
+      "me\u201d: ",
+      "a ",
+      "smiling ",
+      "selfie ",
+      "with ",
+      "Bear ",
+      "asleep ",
+      "beside ",
+      "her.\") "
+     ]
+    },
+    {
+     "at": 3673,
+     "delete": 1,
+     "insert": [
+      "[look "
+     ]
+    },
+    {
+     "at": 3676,
+     "delete": 1,
+     "insert": [
+      "face](/blog/stills/obsession-part-2-it-doesnt-matter-to-me/look-at-your-face.jpg ",
+      "\"The ",
+      "copy ",
+      "at ",
+      "home ",
+      "after ",
+      "the ",
+      "party, ",
+      "with ",
+      "blood ",
+      "on ",
+      "her ",
+      "face.\"). "
+     ]
+    },
+    {
+     "at": 4574,
+     "delete": 1,
+     "insert": [
+      "[holds "
+     ]
+    },
+    {
+     "at": 4579,
+     "delete": 1,
+     "insert": [
+      "second](/blog/stills/obsession-part-2-it-doesnt-matter-to-me/bear-frown-brightened.jpg ",
+      "\"Bear ",
+      "in ",
+      "the ",
+      "dark ",
+      "bedroom, ",
+      "frowning. ",
+      "(Brightened, ",
+      "because ",
+      "the ",
+      "scene ",
+      "is ",
+      "really ",
+      "dark.)\"), "
+     ]
+    },
+    {
+     "at": 4596,
+     "delete": 1,
+     "insert": [
+      "[the "
+     ]
+    },
+    {
+     "at": 4599,
+     "delete": 1,
+     "insert": [
+      "one](/blog/stills/obsession-part-2-it-doesnt-matter-to-me/party-frown.jpg ",
+      "\"The ",
+      "copy ",
+      "at ",
+      "the ",
+      "party, ",
+      "with ",
+      "the ",
+      "same ",
+      "frown.\") "
+     ]
+    }
+   ],
+   "title": true
   }
  ]
 }
