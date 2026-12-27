@@ -42,6 +42,10 @@ function show(i: number) {
 img.addEventListener('load', () => {
   img.style.setProperty('--ratio', String(img.naturalWidth / img.naturalHeight));
   img.classList.remove('loading');
+  // The ones on either side, so that they're there when asked for.
+  for (const i of [index - 1, index + 1]) {
+    new Image().src = links[(i + links.length) % links.length].href;
+  }
 });
 img.addEventListener('error', () => {
   img.hidden = true;
@@ -71,22 +75,38 @@ dialog.addEventListener('keydown', (event) => {
   show(index + step);
 });
 
-// One finger sideways: left for the next still, right for the previous. The picture follows it.
-const SWIPE = 50; // px, the shortest that counts
+// One finger sideways: left for the next still, right for the previous. The picture follows the
+// finger, then slides off as the other comes in, or back when the drag was short.
+const SWIPE = 40; // px, the shortest that counts
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let from: { x: number; y: number } | undefined;
+let dragging = false;
 let across = 0;
+let leaving: HTMLElement | undefined; // the last picture, on its way out
 
 function endSwipe() {
   from = undefined;
+  dragging = false;
   across = 0;
   img.style.translate = '';
+  img.getAnimations().forEach((animation) => animation.cancel());
+  leaving?.remove();
+  leaving = undefined;
 }
+
+const slide = (el: HTMLElement, start: number, end: number) =>
+  el.animate(
+    { translate: [`${start}px`, `${end}px`] },
+    { duration: reduced.matches ? 0 : 220, easing: 'ease-out', fill: 'forwards' },
+  );
 
 // In a zoomed-in page a drag moves the page, as it does everywhere else.
 const zoomed = () => (visualViewport?.scale ?? 1) > 1.01;
-visualViewport?.addEventListener('resize', () => {
+const setTouchAction = () => {
   stage.style.touchAction = zoomed() ? 'auto' : '';
-});
+};
+setTouchAction();
+visualViewport?.addEventListener('resize', setTouchAction);
 
 stage.addEventListener('touchstart', (event) => {
   endSwipe();
@@ -95,19 +115,34 @@ stage.addEventListener('touchstart', (event) => {
 }, { passive: true });
 stage.addEventListener('touchmove', (event) => {
   if (!from) return;
-  if (event.touches.length > 1) {
-    endSwipe();
-    return;
+  const { clientX: x, clientY: y } = event.touches[0];
+  if (!dragging) {
+    if (Math.abs(x - from.x) <= Math.abs(y - from.y)) return;
+    // Counted from here: the browser holds back a touch's first few pixels, and the picture
+    // would jump by them.
+    dragging = true;
+    from.x = x;
   }
-  const x = event.touches[0].clientX - from.x;
-  const y = event.touches[0].clientY - from.y;
-  across = Math.abs(x) > Math.abs(y) ? x : 0;
+  across = x - from.x;
   img.style.translate = `${across}px`;
 }, { passive: true });
 stage.addEventListener('touchend', () => {
   const by = across;
+  const old = img.cloneNode() as HTMLElement;
   endSwipe();
-  if (Math.abs(by) >= SWIPE) show(index - Math.sign(by));
+  if (!by) return;
+  if (Math.abs(by) < SWIPE) {
+    slide(img, by, 0);
+    return;
+  }
+  const width = Math.sign(by) * stage.clientWidth;
+  leaving = old;
+  leaving.classList.add('leaving');
+  leaving.setAttribute('aria-hidden', 'true');
+  stage.append(leaving);
+  slide(leaving, by, width).onfinish = () => old.remove();
+  show(index - Math.sign(by));
+  slide(img, by - width, 0);
 });
 stage.addEventListener('touchcancel', endSwipe);
 dialog.addEventListener('close', endSwipe);
