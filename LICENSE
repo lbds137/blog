@@ -22,4 +22,4 @@ SOFTWARE.
 
 ---
 
-The MIT license covers the site code only. The posts and images in `src/content/posts/` are © 2013-2026 Vladlena Costescu, all rights reserved.
+The MIT license covers the site code only. The posts, their images and their edit histories (`src/content/posts/`, `src/playback/`) are © 2013-2026 Vladlena Costescu, all rights reserved. The film stills in `public/stills/` belong to their owners.
