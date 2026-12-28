@@ -94,6 +94,23 @@ describe('buildPlayback', () => {
     expect(versions[0].date).toBe('March 1, 2031');
   });
 
+  it('checks the whole of a style declaration, past a second colon', async () => {
+    const { blocks } = await build(
+      'T\n\n<p style="color:red:url(x)">A</p>\n\n<p style="color: red; font-style: italic:x">B</p>',
+    );
+    expect(blocks.filter((b) => typeof b !== 'string')).toEqual([
+      { t: 'p', c: ['A'] },
+      { t: 'p', a: { style: 'color: red' }, c: ['B'] },
+    ]);
+  });
+
+  it.each([undefined, '', '  \n'])('stops the build on a note whose text is %j', async (text) => {
+    const history = { ...historyFrom(['T\n\nx']), before: [{ date: '2031-03-01', text }] };
+    await expect(buildPlayback('a-post', '', history as History)).rejects.toThrow(
+      'src/playback/a-post.json does not play: note 1 has no text.',
+    );
+  });
+
   it('drops an image the post does not show, with whatever held only it', async () => {
     const { blocks } = await build(
       'T\n\n![x](./gone.png "Its caption")\n\n[![x](./gone.png)](https://example.com)\n\nText.',

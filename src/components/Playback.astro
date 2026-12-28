@@ -240,7 +240,7 @@ const { src, howto } = Astro.props;
   }
 </style>
 <div class="playback-intro" hidden>
-  <button type="button" class="playback-start" data-src={src}
+  <button type="button" class="playback-start" data-src={src} aria-describedby="playback-visual"
     ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"></path></svg>Watch this post being written</button
   ><span class="playback-problem" role="status"></span>
   <p class="playback-note">
@@ -251,8 +251,19 @@ const { src, howto } = Astro.props;
 <script is:inline>
   document.querySelector('.playback-intro').hidden = false;
 </script>
-<div class="playback-bar" role="region" aria-label="Playback of this post’s history" hidden>
+<div
+  class="playback-bar"
+  role="region"
+  aria-label="Playback of this post’s history"
+  aria-describedby="playback-visual"
+  hidden
+>
   <div class="playback-inner">
+    {/* The playing text is hidden from screen readers (player/stage.ts), so they are told. */}
+    <p class="sr-only" id="playback-visual">
+      This is a visual replay: screen readers do not hear the changing text. Closing it brings the post
+      back.
+    </p>
     <p class="playback-status" aria-live="polite"></p>
     <input type="range" class="playback-slider" min="1" max="1" step="1" value="1" aria-label="Version" />
     <div class="playback-buttons">

@@ -129,8 +129,9 @@ type Pair = [number, number];
 // The longest run of matches between two lists, in order, each match worth `score` (0: none).
 function align(n: number, m: number, score: (i: number, j: number) => number): Pair[] {
   const width = m + 1;
-  const best = new Float64Array((n + 1) * width);
-  const worth = new Float64Array(n * m);
+  // Scores are counts of words or blocks, so whole numbers: half the bytes of floating point.
+  const best = new Uint32Array((n + 1) * width);
+  const worth = new Uint32Array(n * m);
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
       const s = score(i, j);

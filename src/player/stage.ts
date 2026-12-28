@@ -8,15 +8,28 @@ import type { Play, Step } from './schedule.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
+// Attributes in one order: blocks are compared by their text form, and the page's and the data
+// file's need not list them alike.
+export const ordered = (a: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(Object.entries(a).sort(([x], [y]) => (x < y ? -1 : 1)));
+
+// The page's nodes as the post was built. A script ran when the page loaded and is left out, so
+// that it cannot run again. What the lightbox script changes on a still's link is undone, so it
+// does not matter which of the two scripts ran first.
 export function toTree(node: Node): Tree | undefined {
   if (node instanceof Text) return node.data;
-  if (!(node instanceof Element)) return undefined;
-  const names = node.getAttributeNames();
+  if (!(node instanceof Element) || node.localName === 'script') return undefined;
+  const a = Object.fromEntries(
+    node.getAttributeNames().map((name) => [name, node.getAttribute(name) ?? '']),
+  );
+  if ('data-still' in a && 'data-caption' in a) {
+    if (a['data-caption']) a.title = a['data-caption'];
+    delete a['data-caption'];
+    delete a['aria-haspopup'];
+  }
   const c = [...node.childNodes].map(toTree).filter((kid) => kid !== undefined);
   const t = node.localName;
-  return names.length
-    ? { t, a: Object.fromEntries(names.map((name) => [name, node.getAttribute(name) ?? ''])), c }
-    : { t, c };
+  return Object.keys(a).length ? { t, a: ordered(a), c } : { t, c };
 }
 
 function element(t: string, a: Record<string, string> = {}, parent?: string | null): Element {
@@ -30,8 +43,7 @@ function element(t: string, a: Record<string, string> = {}, parent?: string | nu
 function toNode(tree: Tree, parent?: string | null): Node {
   if (typeof tree === 'string') return document.createTextNode(tree);
   const el = element(tree.t, tree.a, parent);
-  // A script in the post ran when the page loaded; it must not run again.
-  if (tree.t !== 'script') el.append(...(tree.c ?? []).map((kid) => toNode(kid, el.namespaceURI)));
+  el.append(...(tree.c ?? []).map((kid) => toNode(kid, el.namespaceURI)));
   return el;
 }
 
@@ -58,6 +70,9 @@ export class Stage {
   private step?: Step;
   private tops: HTMLElement[] = []; // the element of each of the step's blocks, the title first
   private spaced: HTMLElement[] = []; // the elements pushed down by `space`
+  // The gap over a pushed element, and the element it was measured from. Measuring lays the
+  // page out, and `space` runs on every frame of a play.
+  private gaps = new WeakMap<Element, { above?: Element; gap: number }>();
   private caret = element('span', { class: 'playback-caret' }) as HTMLElement;
 
   constructor(private liveTitle: HTMLElement, liveBody: HTMLElement) {
@@ -76,6 +91,7 @@ export class Stage {
     if (step === this.step) return this.draw(moment);
     this.step = step;
     this.space();
+    this.forgetGaps();
     const pointed = this.caret.isConnected;
     // The step before is over: its elements serve again, without the caret.
     if (this.finished) this.draw({ t: 0, done: true });
@@ -225,6 +241,11 @@ export class Stage {
     return this.body.parentElement!.getBoundingClientRect().height;
   }
 
+  // For when the page's layout may have changed, as when the window's size does.
+  forgetGaps(): void {
+    this.gaps = new WeakMap();
+  }
+
   // Pushes what follows an edit down, on top of the gap it has: for each play, by how much.
   space(pushes: Map<Play, number> = new Map()): void {
     for (const el of this.spaced) {
@@ -238,10 +259,14 @@ export class Stage {
       const next = under ?? (title ? this.title : this.body).nextElementSibling;
       if (!(next instanceof HTMLElement)) continue;
       const above = title ? this.title : this.tops.slice(1, below).findLast((el) => !el.hidden);
-      const gap = above
-        ? next.getBoundingClientRect().top - above.getBoundingClientRect().bottom
-        : parseFloat(getComputedStyle(next).marginTop);
-      margins.set(next, (margins.get(next) ?? gap) + push);
+      let found = this.gaps.get(next);
+      if (!found || found.above !== above) {
+        const gap = above
+          ? next.getBoundingClientRect().top - above.getBoundingClientRect().bottom
+          : parseFloat(getComputedStyle(next).marginTop);
+        this.gaps.set(next, (found = { above, gap }));
+      }
+      margins.set(next, (margins.get(next) ?? found.gap) + push);
     }
     for (const [el, margin] of margins) el.style.marginTop = `${margin}px`;
     this.spaced = [...margins.keys()];

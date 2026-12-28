@@ -260,6 +260,12 @@ article > :last-child {
   margin-bottom: 0;
 }
 
+/* A post with a playback wraps its text in .post-body. The player's caret, which stands last
+   while it types, is not the text's end. */
+.post-body > :nth-last-child(1 of :not(.playback-caret)) {
+  margin-bottom: 0;
+}
+
 .post-footer {
   margin-top: 2.5rem;
   padding-top: 1rem;
