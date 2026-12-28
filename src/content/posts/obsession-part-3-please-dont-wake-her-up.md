@@ -3,6 +3,7 @@ title: "Obsession, Part 3: Please Don't Wake Her Up"
 description: "There are two people in Nikki's body after the wish. One of them is a needy, confused thing that only exists for Bear, and the other one wants to die."
 date: 2026-12-28
 tags: ["film", "obsession", "horror"]
+playback: true
 ---
 
 The first two posts in this series were mostly about Bear, the guy in *Obsession* who wishes that his friend Nikki loved him more than anyone in the world. [Part 1](/blog/posts/obsession-part-1-the-wish-was-already-in-him/) covered how he got to that point, and [part 2](/blog/posts/obsession-part-2-it-doesnt-matter-to-me/) covered how he deals with getting what he asked for, which is badly. This one is about Nikki, and about the thing that the wish puts in her place. I've been calling it the copy. I'll go back over some scenes that I've already talked about, but this time I want to look at them from her side. Well, both of her sides.
