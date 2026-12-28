@@ -111,8 +111,9 @@ function allowed(name: string, value: string): string | undefined {
   }
   if (name === 'style') {
     const fine = value.split(';').filter((rule) => {
-      const [property, setting = ''] = rule.split(':');
-      return STYLES.test(property.trim()) && /^[\w\s#%.,-]+$/.test(setting);
+      // All of what follows the first colon: a second one fails the test below.
+      const [property, ...setting] = rule.split(':');
+      return STYLES.test(property.trim()) && /^[\w\s#%.,-]+$/.test(setting.join(':'));
     });
     return fine.length === value.split(';').filter((rule) => rule.trim()).length
       ? value
@@ -225,6 +226,9 @@ export async function buildPlayback(id: string, body: string, history: History):
     }
     const before: Playback['before'] = [];
     for (const [i, note] of (history.before ?? []).entries()) {
+      if (typeof note.text !== 'string' || !note.text.trim()) {
+        throw new Error(`note ${i + 1} has no text`);
+      }
       before.push({ date: day(note.date, `note ${i + 1}`), blocks: await cut(note.text) });
     }
     return { blocks, before, versions };

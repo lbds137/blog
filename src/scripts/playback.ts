@@ -11,7 +11,7 @@ import {
   type Drift, type Gap, type Span,
   addGap, drift, glide, landing, pushes, turn,
 } from '../player/scroll.ts';
-import { Stage, toTree } from '../player/stage.ts';
+import { Stage, ordered, toTree } from '../player/stage.ts';
 
 const find = <T extends HTMLElement>(selector: string, root: ParentNode = document) =>
   root.querySelector<T>(selector)!;
@@ -32,7 +32,7 @@ const liveBody = find('.post-body');
 const liveTitle = find('article > h1');
 const published = find('.post-meta time').textContent;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-// The post as it was built, read before the lightbox script (later in the page) changes its links.
+// The post as it was built (toTree undoes the lightbox script's changes to its links).
 const trees = (nodes: Iterable<Node>) => [...nodes].map(toTree).filter((tree) => tree !== undefined);
 const live = trees(liveBody.childNodes);
 const images = trees(liveBody.querySelectorAll('img'));
@@ -90,7 +90,7 @@ async function load(signal: AbortSignal): Promise<Step[]> {
   const filled = (tree: Tree): Tree => {
     if (typeof tree === 'string') return tree;
     if (tree.t === 'img') return images[Number(tree.a!.n)] ?? '';
-    return { ...tree, c: tree.c?.map(filled) };
+    return { ...tree, ...(tree.a && { a: ordered(tree.a) }), c: tree.c?.map(filled) };
   };
   const blocks = data.blocks.map(filled);
   const pick = (list: number[]) => list.map((n) => blocks[n]);
@@ -146,6 +146,7 @@ function measureAgain(): void {
   heights = new Map();
   places = new Map();
   wait = 0;
+  stage?.forgetGaps();
 }
 
 function say(text: string): void {

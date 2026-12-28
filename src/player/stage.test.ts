@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 // happy-dom has the elements but no layout, which is all these need: what is in the page, not
 // where.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Tree } from './model.ts';
-import { type Step, caretAt, schedule } from './schedule.ts';
-import { Stage } from './stage.ts';
+import { type Play, type Step, caretAt, schedule } from './schedule.ts';
+import { Stage, toTree } from './stage.ts';
 
 const p = (...c: Tree[]): Tree => ({ t: 'p', c });
 
@@ -142,4 +142,48 @@ describe('Stage', () => {
       }
     }
   }, 30_000);
+});
+
+describe('toTree', () => {
+  const read = (markup: string) => {
+    const root = document.createElement('div');
+    root.innerHTML = markup;
+    return toTree(root);
+  };
+
+  it('leaves a script out, so that the player cannot run it again', () => {
+    expect(read('<p>a</p><script src="/x.js"></script><p><script>x()</script>b</p>')).toEqual({
+      t: 'div',
+      c: [{ t: 'p', c: ['a'] }, { t: 'p', c: ['b'] }],
+    });
+  });
+
+  it('reads a still link alike before and after the lightbox script has changed it', () => {
+    const built = '<a href="/s.jpg" title="A door" class="still" data-still="">door</a>';
+    const changed =
+      '<a href="/s.jpg" class="still" data-still="" aria-haspopup="dialog" data-caption="A door">door</a>';
+    expect(JSON.stringify(read(changed))).toBe(JSON.stringify(read(built)));
+    const bare = '<a href="/s.jpg" data-still="">door</a>';
+    const marked = '<a href="/s.jpg" data-still="" aria-haspopup="dialog" data-caption="">door</a>';
+    expect(JSON.stringify(read(marked))).toBe(JSON.stringify(read(bare)));
+  });
+});
+
+describe('Stage.space', () => {
+  it('measures a gap once, however many frames ask for it', () => {
+    const { stage, steps } = stageFor([[p('One.'), p('Two.')]]);
+    stage.load(steps[0], whole(steps[0]));
+    const measure = vi.spyOn(Element.prototype, 'getBoundingClientRect');
+    const push = new Map([[{ below: 2 } as Play, 10]]);
+    stage.space(push);
+    const first = measure.mock.calls.length;
+    expect(first).toBeGreaterThan(0);
+    for (let frame = 0; frame < 5; frame++) stage.space(push);
+    expect(measure.mock.calls.length).toBe(first);
+    stage.forgetGaps();
+    stage.space(push);
+    expect(measure.mock.calls.length).toBe(2 * first);
+    expect(stage.body.querySelectorAll('p')[1].style.marginTop).toBe('10px');
+    measure.mockRestore();
+  });
 });

@@ -28,7 +28,7 @@ Astro static site, deployed to GitHub Pages as a **project site** at lbds137.git
 - Each post's Open Graph card is `og/<id>.png` (`src/pages/og/[id].png.ts`), a stable URL, so
   Facebook keeps its cached copy: after editing a post's title or description, re-scrape the post
   in Facebook's Sharing Debugger (developers.facebook.com/tools/debug).
-- The shell's setup mirrors ~/Projects/the-night-house (deploy.yml, CodeQL, Dependabot).
+- The shell's setup mirrors the `lbds137/the-night-house` repo (deploy.yml, CodeQL, Dependabot).
 - Open and deferred technical work lives in `backlog/`: `pnpm backlog task list --plain`, new items with
   `pnpm backlog task create`. The repo is public, so tasks are too: no drafts, post plans or anything personal there.
 
@@ -39,7 +39,8 @@ A post with `playback: true` in its front matter can play its edit history in pl
 file is missing or doesn't replay.
 
 - The file comes from the edit-playback tool: `history2json.py post --repo … --published POST.md …`,
-  then `read --review LIST --code CODE` once the list is read. The tool's README has the flags.
+  then `read --review LIST --code CODE` once the list is read. The tool is a repository of its own,
+  `edit-playback`, on the author's machine and not published; its README has the flags.
 - **The data file is public the moment it is pushed, on any branch**, and holds every old version
   of the post: cut sentences, link targets, everything.
 - The author reads the list the command writes before the file is committed here, not after.
