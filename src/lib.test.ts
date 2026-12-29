@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { excerpt, frontMatterDescription, postDescription, postTitle, smartQuotes } from './lib';
+import {
+  excerpt,
+  formatDay,
+  frontMatterDescription,
+  groupByMonth,
+  postDescription,
+  postTitle,
+  smartQuotes,
+} from './lib';
 
 describe('excerpt', () => {
   it('takes the first paragraph that has text, as plain text', () => {
@@ -85,5 +93,54 @@ describe('postDescription', () => {
 
   it('returns undefined when there is no text at all', () => {
     expect(postDescription({ data: { description: '   ' }, body: '' })).toBeUndefined();
+  });
+});
+
+describe('groupByMonth', () => {
+  const post = (id: string, date: string) => ({ id, data: { date: new Date(date) } });
+
+  it('groups posts by year and month, keeping their order', () => {
+    const groups = groupByMonth([
+      post('d', '2026-12-29'),
+      post('c', '2026-12-01'),
+      post('b', '2026-10-31'),
+      post('a', '2025-12-31'),
+    ]);
+    expect(
+      groups.map(({ year, months }) => [
+        year,
+        months.map(({ month, posts }) => [month, posts.map(({ id }) => id)]),
+      ]),
+    ).toEqual([
+      [2026, [['December', ['d', 'c']], ['October', ['b']]]],
+      [2025, [['December', ['a']]]],
+    ]);
+  });
+
+  it('reads the date in UTC, so the first of a month stays in it', () => {
+    const date = new Date('2026-12-01T00:00:00Z');
+    expect(groupByMonth([{ data: { date } }])[0]?.months[0]?.month).toBe('December');
+    expect(formatDay(date)).toBe('Tuesday the 1st');
+  });
+
+  it('gives nothing for no posts', () => {
+    expect(groupByMonth([])).toEqual([]);
+  });
+});
+
+describe('formatDay', () => {
+  it.each([
+    ['2026-12-01', 'Tuesday the 1st'],
+    ['2026-12-02', 'Wednesday the 2nd'],
+    ['2026-12-03', 'Thursday the 3rd'],
+    ['2026-12-04', 'Friday the 4th'],
+    ['2026-12-11', 'Friday the 11th'],
+    ['2026-12-12', 'Saturday the 12th'],
+    ['2026-12-13', 'Sunday the 13th'],
+    ['2026-12-21', 'Monday the 21st'],
+    ['2026-12-22', 'Tuesday the 22nd'],
+    ['2026-12-23', 'Wednesday the 23rd'],
+  ])('writes %s as "%s"', (date, text) => {
+    expect(formatDay(new Date(date))).toBe(text);
   });
 });

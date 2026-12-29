@@ -192,7 +192,7 @@ a:focus-visible {
   margin-top: 0;
 }
 
-/* The index: one year per section, each post's date above its title at every width. */
+/* The index: one section per year, its months inside, each post's date above its title at every width. */
 .year {
   margin-top: 2.25rem;
 }
@@ -206,11 +206,54 @@ a:focus-visible {
   letter-spacing: 0.08em;
 }
 
+/* A plum line runs down each year like one of the backdrop's circuit traces, and a month starts
+   where a short trace leaves it: a gold ring on the line, then the month's name. */
+.months {
+  border-left: 1px solid var(--rule);
+}
+
+.month + .month {
+  margin-top: 0.9rem;
+}
+
+.month-label {
+  position: relative;
+  margin: 0;
+  padding: 0.3rem 0 0.1rem 2.1rem;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.month-label::before,
+.month-label::after {
+  content: '';
+  position: absolute;
+  top: 1rem;
+}
+
+.month-label::before {
+  left: 0;
+  width: 1.6rem;
+  border-top: 1px solid var(--rule);
+}
+
+.month-label::after {
+  left: calc(-0.3rem - 0.5px);
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateY(-50%);
+}
+
 .post-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-left: 1px solid var(--rule);
 }
 
 .post-list li {
