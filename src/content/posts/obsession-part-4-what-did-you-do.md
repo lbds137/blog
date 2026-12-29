@@ -3,6 +3,7 @@ title: "Obsession, Part 4: What Did You Do?"
 description: "The last forty minutes of the film, from the party to the end: what Bear's wish costs Sarah, Ian, and Nikki, and whether I'm being too hard on him."
 date: 2026-12-29
 tags: ["film", "obsession", "horror"]
+playback: true
 ---
 
 This is the last of four posts about the story of *Obsession*, Curry Barker's horror film about a guy named Bear who wishes that his friend Nikki loved him more than anyone in the world. (There's one more coming after it, about the sound and the camera.) [Part 1](/blog/posts/obsession-part-1-the-wish-was-already-in-him/) was about the wish, [part 2](/blog/posts/obsession-part-2-it-doesnt-matter-to-me/) was about how Bear lives with it, and [part 3](/blog/posts/obsession-part-3-please-dont-wake-her-up/) was about Nikki and the copy that takes over her body. This one picks up at Ian's party and goes to the end, and it's about what the wish costs everybody. There's suicide and self-harm in it, because there's a lot of both in the last forty minutes of the film, so skip this one if you need to.
