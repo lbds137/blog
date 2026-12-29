@@ -15,6 +15,39 @@ export function formatDate(date: Date): string {
   });
 }
 
+const ORDINALS = new Intl.PluralRules('en-US', { type: 'ordinal' });
+const SUFFIXES: Record<string, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+
+// "Tuesday the 29th": a post's date under its month's label, which gives the month and year.
+export function formatDay(date: Date): string {
+  const weekday = date.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  const day = date.getUTCDate();
+  return `${weekday} the ${day}${SUFFIXES[ORDINALS.select(day)]}`;
+}
+
+interface Dated {
+  data: { date: Date };
+}
+
+// The index's years and the months in them, in the order the posts come in.
+export function groupByMonth<T extends Dated>(
+  posts: T[],
+): { year: number; months: { month: string; posts: T[] }[] }[] {
+  const years = new Map<number, Map<string, T[]>>();
+  for (const post of posts) {
+    const { date } = post.data;
+    const year = date.getUTCFullYear();
+    const month = date.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+    const months = years.get(year) ?? new Map<string, T[]>();
+    years.set(year, months);
+    months.set(month, [...(months.get(month) ?? []), post]);
+  }
+  return [...years].map(([year, months]) => ({
+    year,
+    months: [...months].map(([month, inMonth]) => ({ month, posts: inMonth })),
+  }));
+}
+
 // A link target, allowing one level of parentheses inside it (Wikipedia's `Foo_(bar)`).
 const TARGET = String.raw`\((?:[^()]|\([^()]*\))*\)`;
 const IMAGE = new RegExp(String.raw`!\[[^\]]*\]${TARGET}`, 'g');
