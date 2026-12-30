@@ -3,7 +3,7 @@ title: "The 2017 Reboot"
 description: "Back after a year away, with a new look for the blog, a new name for me, and a big announcement: I'm trans."
 date: 2017-01-19
 originalUrl: https://lbds137.blogspot.com/2017/01/the-2017-reboot.html
-tags: ["meta", "transgender"]
+tags: ["meta", "transgender", "personal"]
 ---
 Yikes, it's been over a year since my last post, but now I'm back and hoping to stick around. As you may have noticed, I changed up the theme of the blog a little bit (and of course I changed my name on Google+) to better reflect the new and improved me (keep reading for the big but pretty obvious reveal). 2016 was an, ahem, **interesting**, year for me and many others, but I won't talk about all the crazy stuff that happened in the public sphere (read: the political circus of the primaries and [general election](https://en.wikipedia.org/wiki/United_States_elections,_2016)) because others have done more than enough writing on that subject, and also because this blog is about me (hooray for millennial selfishness). Unfortunately, I'm not feeling particularly inspired to do any real writing at the present moment, so I'll go ahead and lazily repost some stuff I put up on my Facebook page. To start off, here's my transgender coming out post, cutting to the chase like a boss (as usual, links were added after the initial "publication"):
 

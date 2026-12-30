@@ -3,7 +3,7 @@ title: "Transgender Poetry"
 description: "My first poem in almost two years, an acrostic spelling out \"I am a transgender woman\": a hidden self emerging, and what trans people still face."
 date: 2017-01-25
 originalUrl: https://lbds137.blogspot.com/2017/01/transgender-poetry.html
-tags: ["poetry", "transgender"]
+tags: ["poetry", "transgender", "politics"]
 ---
 It has been far too long since I engaged in the creative endeavor of writing poetry, where "far too long" can be more precisely expressed as "almost two years". Given that my recently discovered transgender identity has been on my mind a lot these days, it made sense to use that topic as a springboard for a juicy new poetic concoction. So, without further ado, here is my latest creation:
 

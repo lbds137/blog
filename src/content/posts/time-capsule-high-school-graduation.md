@@ -3,7 +3,7 @@ title: "Time Capsule: High School Graduation Speech"
 description: "I found my valedictorian speech while spring cleaning, so here it is, cringe and all."
 date: 2015-05-09
 originalUrl: https://lbds137.blogspot.com/2015/05/time-capsule-high-school-graduation.html
-tags: ["time capsule"]
+tags: ["personal"]
 ---
 While rifling through my room as part of some spring cleaning that I've been doing, I decided to flip through the various awards I've gotten throughout the years (how narcissistic of me), specifically those received in the era spanning from elementary school through the end of high school. Nestled together with my high school diploma, I found the printout for my long-lost valedictorian speech at the graduation ceremony (I no longer have the original digital version of it, although a recording of my speech exists somewhere on a DVD). Excited, I reread it and typed it up to save for posterity. Although the speech itself is overly referential and wouldn't make a lot of sense to someone who did not experience middle school and high school together with the Landon Class of 2009, I still think there's some merit to posting it for all to see. Personally, I am simultaneously embarrassed by and fascinated with the actual content of the speech, because it provides a window into a very different version of myself from almost exactly six years ago (whew, it's been a long time). In any case, here it is:
 

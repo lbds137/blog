@@ -3,7 +3,7 @@ title: "Playing With Play Music All Access"
 description: "First impressions of Google's new music subscription, from someone who had just cancelled Spotify."
 date: 2013-06-09
 originalUrl: https://lbds137.blogspot.com/2013/06/playing-with-play-music-all-access.html
-tags: ["music", "technology"]
+tags: ["music"]
 ---
 A few weeks ago, Google simultaneously [announced and released its new Play Music All Access service](http://www.theverge.com/2013/5/15/4333464/google-takes-on-spotify-with-google-play-music-all-access) on May 15th, the first day of the [I/O 2013](https://developers.google.com/events/io/) developer conference it held in San Francisco. I was already excited about I/O, but the release of All Access caught my interest in particular because I was starting to get tired of [Spotify](https://www.spotify.com/us/) and its limitations (especially [the lack of landscape support on Android, which was remedied only very recently](http://www.androidpolice.com/2013/05/28/spotify-app-update-rolling-out-finally-brings-landscape-support/)). Naturally, I jumped at the opportunity to take advantage of a [free trial and reduced pricing](https://play.google.com/about/music/) (available to early adopters through June 30th), and I started playing around with the service.
 

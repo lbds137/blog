@@ -3,7 +3,7 @@ title: "My One Year Runniversary"
 description: "From the chubby kid who ran an 11-minute mile to a year of running every day: how I got here."
 date: 2013-07-10
 originalUrl: https://lbds137.blogspot.com/2013/07/my-one-year-runniversary.html
-tags: ["running"]
+tags: ["fitness"]
 ---
 Despite the fact that I played lacrosse for a few years back in middle school, I never considered myself particularly athletic and generally viewed sports with disdain. I was that chubby little kid who huffed and puffed and ran the mile in 11 minutes in fifth grade PE. In my second year of playing for Annandale's youth lacrosse B team, I had a somewhat unorthodox young coach who seemed to take sadistic pleasure in his team's suffering, making us run laps and hills well past the point of exhaustion. At first I hated him, but Grant Bartlett had a strange sort of charisma about him that quickly won me over. I developed a close relationship with him, learning to push through the pain and fatigue and finishing those brutal hills at the end of every practice.
 
