@@ -4,6 +4,8 @@ import {
   formatDay,
   frontMatterDescription,
   groupByMonth,
+  groupByTag,
+  postCount,
   postDescription,
   postTitle,
   smartQuotes,
@@ -142,5 +144,36 @@ describe('formatDay', () => {
     ['2026-12-23', 'Wednesday the 23rd'],
   ])('writes %s as "%s"', (date, text) => {
     expect(formatDay(new Date(date))).toBe(text);
+  });
+});
+
+describe('groupByTag', () => {
+  const post = (id: string, tags: string[]) => ({ id, data: { tags } });
+
+  it('lists each tag once, alphabetically, with its posts in order', () => {
+    const groups = groupByTag([
+      post('c', ['film', 'time capsule']),
+      post('b', []),
+      post('a', ['ai', 'film', 'film']),
+    ]);
+    expect(groups.map(({ tag, slug, posts }) => [tag, slug, posts.map(({ id }) => id)])).toEqual([
+      ['ai', 'ai', ['a']],
+      ['film', 'film', ['c', 'a']],
+      ['time capsule', 'time-capsule', ['c']],
+    ]);
+  });
+
+  it('stops on two spellings of one tag', () => {
+    expect(() => groupByTag([post('a', ['AI']), post('b', ['ai'])])).toThrow('spelled two ways');
+  });
+
+  it('stops on a tag that makes no address', () => {
+    expect(() => groupByTag([post('a', ['?!'])])).toThrow('no letters or digits');
+  });
+});
+
+describe('postCount', () => {
+  it('says one post, but two posts', () => {
+    expect([postCount(1), postCount(2)]).toEqual(['1 post', '2 posts']);
   });
 });

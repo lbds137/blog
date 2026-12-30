@@ -326,10 +326,40 @@ article > :last-child {
   margin: 0 0 2rem;
 }
 
-.tags li {
-  padding: 0.05rem 0.5rem;
+/* Each one links to its page; the padding keeps the box over 24px high for a finger. */
+.tags a {
+  display: block;
+  padding: 0.2rem 0.6rem;
   border: 1px solid var(--rule);
   border-radius: 3px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tags a:hover {
+  border-color: var(--accent);
+}
+
+/* The list of every tag, each with its number of posts. */
+.tag-index {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+
+.tag-index li {
+  padding: 0.3rem 0;
+}
+
+.tag-index a {
+  font-size: 1.3rem;
+}
+
+.tag-index span {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
 }
 
 article p {

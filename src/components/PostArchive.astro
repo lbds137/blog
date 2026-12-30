@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDay, frontMatterDescription, groupByMonth, postTitle, url } from '../lib';
+
+// Posts newest first, under their years and months: the index and each tag's page.
+interface Props {
+  posts: (CollectionEntry<'posts'> | CollectionEntry<'samples'>)[];
+}
+
+const posts = [...Astro.props.posts].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const years = groupByMonth(posts);
+---
+
+{
+  years.map(({ year, months }) => (
+    <section class="year">
+      <h2 class="year-label">{year}</h2>
+      <div class="months">
+        {months.map(({ month, posts: inMonth }) => (
+          <section class="month">
+            <h3 class="month-label">{month}</h3>
+            <ul class="post-list">
+              {inMonth.map((post) => (
+                <li>
+                  <time datetime={post.data.date.toISOString()}>{formatDay(post.data.date)}</time>
+                  <a href={url(`posts/${post.id}/`)}>{postTitle(post)}</a>
+                  {frontMatterDescription(post) && (
+                    <p class="post-description">{frontMatterDescription(post)}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+  ))
+}

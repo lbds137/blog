@@ -1,0 +1,23 @@
+---
+import PostArchive from '../../components/PostArchive.astro';
+import Base from '../../layouts/Base.astro';
+import { groupByTag, postCount, url } from '../../lib';
+import { pagePosts } from '../../player/posts';
+
+export async function getStaticPaths() {
+  return groupByTag(await pagePosts()).map(({ tag, slug, posts }) => ({
+    params: { tag: slug },
+    props: { tag, posts },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<Base title={`Posts tagged “${tag}”`} description={`${postCount(posts.length)} tagged “${tag}”.`}>
+  <h1>Posts tagged “{tag}”</h1>
+  <p class="post-meta">
+    {postCount(posts.length)} · <a href={url('tags/')}>All tags</a>
+  </p>
+  <PostArchive posts={posts} />
+</Base>
