@@ -3,7 +3,7 @@ title: "Tour De Leesburg: An Adventure"
 description: "A Strava challenge turned a planned two-hour ride into almost four: the W&OD trail out to Leesburg, Tex Mex, and tres leches cake."
 date: 2013-06-08
 originalUrl: https://lbds137.blogspot.com/2013/06/tour-de-leesburg-adventure.html
-tags: ["biking", "food"]
+tags: ["fitness"]
 ---
 Today was the first day of Strava's [fi'zi:k Tour Tune-Up Challenge](http://app.strava.com/challenges/fizik-tour-tune-up), the completion of which requires participants to ride 30 hours on their bicycle of choice in the span of 16 days. When I joined the challenge, I did some simple math and found that 30 hours split across 16 days comes out to 1:52:30 per day. That's kind of a lot for a relative biking newbie like me – I got my Specialized Hardrock 17" bike from [Phoenix Bikes](http://www.phoenixbikes.org/) in Arlington back on [May 10th](http://app.strava.com/activities/53498064), and I've tried to cover at least a modest distance each day since then (with a couple of exceptions, of course). When I went out the door today about an hour after my daily [6.5 mile run](http://app.strava.com/activities/59049342), I had planned to ride for roughly 2 hours, in order to stay on track for the riding challenge. Instead, I ended up riding for almost 4 hours, split into two equal-sized pieces. For reference, my longest continuous ride before today was [almost 23 miles](http://app.strava.com/activities/57624413), which took me about 1.5 hours to complete.
 

@@ -3,7 +3,7 @@ title: "Close Encounters Of The Canine Kind"
 description: "A wrong turn on a run in Bucharest, a pack of five stray dogs, and a stranger's car ride to safety."
 date: 2015-02-23
 originalUrl: https://lbds137.blogspot.com/2015/02/close-encounters-of-canine-kind.html
-tags: ["running"]
+tags: ["fitness", "personal"]
 ---
 There are few experiences in life that are as raw and visceral as sex and fear. In the name of decency and privacy, I will probably never write about the former, but in the aftermath of today's events I am compelled to write about the latter.
 

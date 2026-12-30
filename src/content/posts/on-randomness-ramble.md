@@ -3,7 +3,7 @@ title: "On Randomness: A Ramble"
 description: "Creation stories say order came from chaos; I think chaos never left. A late-night ramble on entropy, and how gods might work through randomness."
 date: 2018-04-17
 originalUrl: https://lbds137.blogspot.com/2018/04/on-randomness-ramble.html
-tags: ["lilith", "metaphysics"]
+tags: ["occult"]
 ---
 I wrote a rambling essay last night about randomness. The tl;dr is that I think that when our respective creation stories say that order was created from chaos, the real meaning is that chaos is *the building block of our reality*. Chaos never left, and it is the entropy / randomness that engulfs us. *We are like fish in the water of the nondeterministic*. See below for the full text. It kind of stops abruptly but there was easily more to write on the subject.
 

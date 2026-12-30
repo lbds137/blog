@@ -3,7 +3,7 @@ title: "In Honor Of National Poetry Month"
 description: "Two acrostic poems, written five months apart, about consciousness, cognition, and the subjective nature of perception."
 date: 2015-04-26
 originalUrl: https://lbds137.blogspot.com/2015/04/in-honor-of-national-poetry-month.html
-tags: ["poetry"]
+tags: ["poetry", "cognition"]
 ---
 I almost missed the occasion due to ignorance (my 7th and 8th grade English teacher's [efforts](https://www.facebook.com/Landonschool/posts/10151351298566986) notwithstanding), but today I remembered that April is [National Poetry Month](http://en.wikipedia.org/wiki/National_Poetry_Month) in the United States and realized that I only have a handful of days left to use it as an excuse to post some more of my homegrown poetry. The poetic series (really, just a humble "[dilogy](http://www.urbandictionary.com/define.php?term=Dilogy)") under this post's spotlight deals with the complex subjects of consciousness and cognition, particularly the subjective nature of perception as experienced on the individual level. We often take the intricate machinery of our minds for granted, but during instances of altered mental states (such as those encapsulated by the continuum that separates wakefulness and sleep) we are given the uncommon opportunity to witness the sometimes beautiful and often bizarre inventions of the creative subconscious, unmolested by the filters that are normally in place when we operate on the normal level of waking consciousness.
 

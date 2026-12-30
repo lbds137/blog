@@ -2,7 +2,7 @@
 title: "How the Sausage Is Made"
 description: "Claude and I measured how much of my Backrooms series was in my own words (11%). Here's what that number does and doesn't mean, and what changes in how these posts get written."
 date: 2026-11-11
-tags: ["meta", "ai", "writing"]
+tags: ["meta", "ai"]
 playback: true
 ---
 
