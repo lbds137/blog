@@ -3,6 +3,7 @@ title: "You Hear That? Sound and Camera in Obsession"
 description: "The music in Obsession knows what's going on before Bear does: where it builds, where it stops dead, and what the camera puts in focus while it happens."
 date: 2026-12-30
 tags: ["film", "obsession", "horror"]
+playback: true
 ---
 
 On my first watch of *Obsession*, I told Claude that the soundtrack was really pulling its weight. I kept coming back to it on the rewatches, with headphones on and the subtitles running, and I ended up with so many notes about the music and the camera that they didn't fit in the [four posts about the story](/blog/posts/obsession-part-1-the-wish-was-already-in-him/), which are a better place to start if you haven't read them. The very short version is that Bear wishes that his friend Nikki loved him more than anyone in the world, and something that I've been calling the copy takes over her body to make it happen. Spoilers for everything.
