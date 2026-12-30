@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { groupByTag, postCount, tagUrl } from '../../lib';
+import { pagePosts } from '../../player/posts';
+
+const tags = groupByTag(await pagePosts());
+---
+
+<Base title="Tags" description="Every tag on the blog, with the posts under it.">
+  <h1>Tags</h1>
+  <ul class="tag-index">
+    {
+      tags.map(({ tag, posts }) => (
+        <li>
+          <a href={tagUrl(tag)}>{tag}</a> <span>{postCount(posts.length)}</span>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

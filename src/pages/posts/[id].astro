@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import Lightbox from '../../components/Lightbox.astro';
 import Playback from '../../components/Playback.astro';
 import Base from '../../layouts/Base.astro';
-import { formatDate, postDescription, postTitle, url } from '../../lib';
+import { formatDate, postDescription, postTitle, tagUrl, url } from '../../lib';
 import { historyOf } from '../../player/data';
 import { histories, pagePosts } from '../../player/posts';
 import { SITE_TITLE } from '../../site';
@@ -64,7 +64,7 @@ const howto = post.id === HOWTO ? undefined : url(`posts/${HOWTO}/`);
       post.data.tags.length > 0 && (
         <ul class="tags" aria-label="Tags">
           {post.data.tags.map((tag) => (
-            <li>{tag}</li>
+            <li><a href={tagUrl(tag)}>{tag}</a></li>
           ))}
         </ul>
       )

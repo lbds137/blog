@@ -48,6 +48,43 @@ export function groupByMonth<T extends Dated>(
   }));
 }
 
+// A tag's address part: "time capsule" is at tags/time-capsule/.
+export function tagSlug(tag: string): string {
+  return tag
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function tagUrl(tag: string): string {
+  return url(`tags/${tagSlug(tag)}/`);
+}
+
+export function postCount(count: number): string {
+  return `${count} ${count === 1 ? 'post' : 'posts'}`;
+}
+
+// Every tag in use, in alphabetical order, with its posts. Two spellings of one tag would share
+// an address and lose posts from it, so they stop the build.
+export function groupByTag<T extends { data: { tags: string[] } }>(
+  posts: T[],
+): { tag: string; slug: string; posts: T[] }[] {
+  const bySlug = new Map<string, { tag: string; slug: string; posts: T[] }>();
+  for (const post of posts) {
+    for (const tag of new Set(post.data.tags)) {
+      const slug = tagSlug(tag);
+      if (!slug) throw new Error(`The tag "${tag}" has no letters or digits to make an address of.`);
+      const group = bySlug.get(slug) ?? { tag, slug, posts: [] };
+      if (group.tag !== tag) {
+        throw new Error(`The tags "${group.tag}" and "${tag}" are one tag spelled two ways: pick one.`);
+      }
+      group.posts.push(post);
+      bySlug.set(slug, group);
+    }
+  }
+  return [...bySlug.values()].sort((a, b) => a.tag.localeCompare(b.tag, 'en'));
+}
+
 // A link target, allowing one level of parentheses inside it (Wikipedia's `Foo_(bar)`).
 const TARGET = String.raw`\((?:[^()]|\([^()]*\))*\)`;
 const IMAGE = new RegExp(String.raw`!\[[^\]]*\]${TARGET}`, 'g');
