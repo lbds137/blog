@@ -22,6 +22,18 @@
     overscroll-behavior: contain;
   }
 
+  /* Phones: clear the rounded screen corners and the gesture bar. */
+  @media (pointer: coarse) {
+    .lightbox {
+      padding-bottom: max(2.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+    }
+
+    .lightbox-top,
+    .lightbox-bottom {
+      padding-inline: 0.5rem;
+    }
+  }
+
   .lightbox[open] {
     display: flex;
     flex-direction: column;
@@ -124,6 +136,7 @@
     font-size: 1.1rem;
     line-height: 1.45;
     text-align: center;
+    text-wrap: balance;
   }
 </style>
 <dialog class="lightbox" aria-label="Still viewer">
