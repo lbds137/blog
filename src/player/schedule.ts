@@ -1,5 +1,7 @@
-// When each edit plays. The whole playback gets a time budget whatever the number of versions:
-// small edits keep a readable pace, and long insertions share out what is left.
+// When each edit plays. There are two lengths to choose from. Quick gives the whole playback a
+// time budget whatever the number of versions: small edits keep a readable pace while they can,
+// and long insertions share out what is left. Full has no budget: every post plays at the same
+// pace, for as long as that takes.
 import { type Block, type Tree, type Unit, merge, mergeTitle, toBlocks } from './model.ts';
 
 export interface Version {
@@ -26,6 +28,11 @@ export interface Step {
   plays: Play[];
   length: number;
 }
+
+export type Length = 'quick' | 'full';
+
+// Full is only worth offering when it takes at least this many times as long as Quick.
+export const WORTH = 1.25;
 
 export const PACE = {
   most: 170_000, // the whole playback, at most
@@ -160,9 +167,18 @@ function settle(block: Block): void {
   block.swap = Math.max(...parts.map((p) => p.swap));
 }
 
-export function schedule(versions: Version[]): Step[] {
+// A step before its edits have their times.
+export interface Draft {
+  blocks: Block[];
+  plays: { group: Edit[]; costs: Cost[] }[];
+  rest: number;
+  note: number;
+}
+
+// The slow part, and the same for both lengths.
+export function compare(versions: Version[]): Draft[] {
   let before: Version = { title: '', blocks: [] };
-  const drafts = versions.map((version) => {
+  return versions.map((version) => {
     // A note stands alone: nothing is typed from it or to it.
     const from = version.note ? version : before.note ? { title: '', blocks: [] } : before;
     before = version;
@@ -170,7 +186,11 @@ export function schedule(versions: Version[]): Step[] {
     const plays = together(edits(blocks)).map((group) => ({ group, costs: group.map(cost) }));
     return { blocks, plays, rest: version.note ? 0 : PACE.rest, note: version.note ? reading(blocks) : 0 };
   });
+}
 
+// Writes the times on the drafts' own words (a long history has too many to copy), so steps made
+// from the same drafts before are no longer good.
+export function timed(drafts: Draft[], length: Length): Step[] {
   const plays = drafts.flatMap((draft) => draft.plays);
   const fixed =
     plays.reduce((sum, { costs }) => sum + PACE.travel + PACE.settle + erasing(costs) + typing(costs, 0), 0);
@@ -179,25 +199,30 @@ export function schedule(versions: Version[]): Step[] {
 
   const notes = drafts.reduce((sum, draft) => sum + draft.note, 0);
   const wished = drafts.reduce((sum, draft) => sum + draft.rest, 0);
-  const ease = Math.min(1, (PACE.most * PACE.rests) / (wished || 1));
-  const rests = wished * ease;
-  const natural = total(PACE.long, 1) + rests;
-  const most = Math.max(PACE.most - notes, PACE.most * 0.75);
-  const wanting = Math.max(natural, Math.min(PACE.least - notes, natural * PACE.stretch));
-  const budget = Math.min(most, wanting) - rests;
-  let pace = Math.min(1, (budget * PACE.fixed) / (fixed || 1));
-  // `total` only grows with `long`, so halving finds the value that fills the budget.
-  let [low, long] = [0, 1000];
-  if (total(long, pace) > budget) {
-    for (let i = 0; i < 40; i++) {
-      const middle = (low + long) / 2;
-      if (total(middle, pace) > budget) long = middle;
-      else low = middle;
+  // Full is these three as they are.
+  let [ease, pace, long] = [1, 1, PACE.long];
+  if (length === 'quick') {
+    ease = Math.min(1, (PACE.most * PACE.rests) / (wished || 1));
+    const rests = wished * ease;
+    const natural = total(PACE.long, 1) + rests;
+    const most = Math.max(PACE.most - notes, PACE.most * 0.75);
+    const wanting = Math.max(natural, Math.min(PACE.least - notes, natural * PACE.stretch));
+    const budget = Math.min(most, wanting) - rests;
+    pace = Math.min(1, (budget * PACE.fixed) / (fixed || 1));
+    // `total` only grows with `long`, so halving finds the value that fills the budget.
+    let low = 0;
+    long = 1000;
+    if (total(long, pace) > budget) {
+      for (let i = 0; i < 40; i++) {
+        const middle = (low + long) / 2;
+        if (total(middle, pace) > budget) long = middle;
+        else low = middle;
+      }
     }
+    // Nothing long left to stretch or squeeze: the small edits take up the difference.
+    const spare = budget - total(long, pace);
+    if (Math.abs(spare) > 1) pace += spare / (fixed || 1);
   }
-  // Nothing long left to stretch or squeeze: the small edits take up the difference.
-  const spare = budget - total(long, pace);
-  if (Math.abs(spare) > 1) pace += spare / (fixed || 1);
 
   return drafts.map(({ blocks, plays: groups, rest, note }) => {
     let t = 0;
@@ -227,7 +252,24 @@ export function schedule(versions: Version[]): Step[] {
   });
 }
 
+export const schedule = (versions: Version[], length: Length = 'quick'): Step[] =>
+  timed(compare(versions), length);
+
 export const totalTime = (steps: Step[]): number => steps.reduce((sum, step) => sum + step.length, 0);
+
+// The moments in a step that it has at either length, in order.
+export const marks = (step: Step): number[] =>
+  [0, ...step.plays.flatMap((p) => [p.start, p.arrive, p.swap, p.end, ...p.words.map((u) => u.from)]), step.length]
+    .sort((a, b) => a - b);
+
+// The time at which the same word is being typed or erased as at `t`, from a step's marks at one
+// length and at the other.
+export function sameMoment(from: number[], to: number[], t: number): number {
+  const i = from.findLastIndex((mark) => mark <= t);
+  if (i === from.length - 1) return to[i];
+  const part = (t - from[i]) / (from[i + 1] - from[i]);
+  return to[i] + part * (to[i + 1] - to[i]);
+}
 
 export const playAt = (step: Step, t: number): Play | undefined =>
   step.plays.findLast((p) => p.start <= t) ?? step.plays[0];

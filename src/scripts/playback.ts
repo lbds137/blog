@@ -4,8 +4,8 @@
 import { type Moment, type Tree, toBlocks } from '../player/model.ts';
 import type { Playback } from '../player/data.ts';
 import {
-  type Play, type Step, type Version,
-  PACE, caretAt, playAt, schedule,
+  type Draft, type Length, type Play, type Step, type Version,
+  PACE, WORTH, caretAt, compare, marks, playAt, sameMoment, timed, totalTime,
 } from '../player/schedule.ts';
 import {
   type Drift, type Gap, type Span,
@@ -28,6 +28,8 @@ const speedMenu = find<HTMLSelectElement>('.playback-speed', bar);
 const speedLabel = speedMenu.parentElement!;
 const followButton = find<HTMLButtonElement>('.playback-follow', bar);
 const closeButton = find<HTMLButtonElement>('.playback-close', bar);
+const lengths = find('.playback-lengths', bar);
+const lengthButtons = [...lengths.querySelectorAll<HTMLButtonElement>('button')];
 const liveBody = find('.post-body');
 const liveTitle = find('article > h1');
 const published = find('.post-meta time').textContent;
@@ -37,7 +39,10 @@ const trees = (nodes: Iterable<Node>) => [...nodes].map(toTree).filter((tree) =>
 const live = trees(liveBody.childNodes);
 const images = trees(liveBody.querySelectorAll('img'));
 
-let steps: Step[] | undefined;
+let drafts: Draft[] = [];
+let takes: Record<Length, number> = { quick: 0, full: 0 }; // the whole playback, at 1x
+let length: Length = 'quick';
+let steps: Step[] | undefined; // at the chosen length
 let names: string[] = []; // what the status line says at each step
 let notes = 0; // the steps before version 1
 
@@ -115,10 +120,14 @@ async function load(signal: AbortSignal): Promise<Step[]> {
     versions.push({ title, blocks: live });
     names.push(`The published post, ${published}`);
   }
-  return schedule([
+  drafts = compare([
     ...data.before.map((note) => ({ title: '', blocks: pick(note.blocks), note: true })),
     ...versions,
   ]);
+  const full = totalTime(timed(drafts, 'full'));
+  const quick = timed(drafts, 'quick');
+  takes = { quick: totalTime(quick), full };
+  return quick;
 }
 
 // ---- Drawing
@@ -166,6 +175,12 @@ function controls(): void {
   closeButton.textContent = ended ? 'Back to the post' : 'Close';
   previous.ariaDisabled = String(at === 0 && !ended);
   next.ariaDisabled = String(ended);
+  lengths.hidden = still || takes.full < takes.quick * WORTH;
+  for (const button of lengthButtons) {
+    const one = button.dataset.length as Length;
+    button.ariaPressed = String(one === length);
+    find('span', button).textContent = `${Math.max(1, Math.round(takes[one] / speed / 60_000))} min`;
+  }
   // A focused button that just left hands its focus on.
   const focused = document.activeElement;
   if (focused instanceof HTMLElement && bar.contains(focused) && focused.closest('[hidden]')) {
@@ -295,6 +310,20 @@ function finish(): void {
   show(steps!.length - 1, steps!.at(-1)!.length);
   run(false);
 }
+
+// Goes on from the same word at the other length.
+function setLength(to: Length): void {
+  if (to === length) return;
+  const from = marks(steps![at]);
+  length = to;
+  steps = timed(drafts, to);
+  spare = allowance();
+  show(at, sameMoment(from, marks(steps[at]), time));
+}
+
+// What the waits may add up to. Full has no limit to keep to, and a long playback would use up
+// Quick's part of the way through.
+const allowance = () => (length === 'full' ? Infinity : PACE.waits);
 
 // A version chosen by hand: while playing it types from its start; paused, it is there whole.
 function go(step: number): void {
@@ -432,7 +461,7 @@ async function open(): Promise<void> {
 
 function start(): void {
   ended = false;
-  spare = PACE.waits;
+  spare = allowance();
   show(0, 0);
   scrollTo(Math.min(window.scrollY, stage!.title.getBoundingClientRect().top + window.scrollY - 24));
   setFollowing(true);
@@ -487,7 +516,11 @@ next.addEventListener('click', () => {
 slider.addEventListener('input', () => go(Number(slider.value) - 1));
 speedMenu.addEventListener('change', () => {
   speed = Number(speedMenu.value);
+  controls();
 });
+for (const button of lengthButtons) {
+  button.addEventListener('click', () => setLength(button.dataset.length as Length));
+}
 followButton.addEventListener('click', catchUp);
 
 new ResizeObserver(() => {
