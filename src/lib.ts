@@ -141,3 +141,14 @@ export function postDescription(
   const fromBody = excerpt(post.body ?? '', max);
   return frontMatterDescription(post) ?? (fromBody ? smartQuotes(fromBody) : undefined);
 }
+
+// Average adult silent reading speed for English non-fiction, in words per minute, from Brysbaert's meta-analysis.
+const WORDS_PER_MINUTE = 238;
+
+// Estimated whole minutes to read a post's body, at least 1. Counts the words a reader sees:
+// link targets, captions, images and HTML tags are left out.
+export function readingMinutes(body = ''): number {
+  const text = plainText(body.replace(/<!--[\s\S]*?-->|<\/?[a-z][^>]*>/gi, ' '));
+  const words = text.split(' ').filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+}

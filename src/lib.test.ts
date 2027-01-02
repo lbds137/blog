@@ -8,6 +8,7 @@ import {
   postCount,
   postDescription,
   postTitle,
+  readingMinutes,
   smartQuotes,
 } from './lib';
 
@@ -175,5 +176,32 @@ describe('groupByTag', () => {
 describe('postCount', () => {
   it('says one post, but two posts', () => {
     expect([postCount(1), postCount(2)]).toEqual(['1 post', '2 posts']);
+  });
+});
+
+describe('readingMinutes', () => {
+  const words = (count: number) => Array(count).fill('word').join(' ');
+
+  it('divides the words by 238 a minute and rounds', () => {
+    expect(readingMinutes(words(238 * 5))).toBe(5);
+    expect(readingMinutes(words(238 * 5 + 118))).toBe(5);
+    expect(readingMinutes(words(238 * 5 + 120))).toBe(6);
+  });
+
+  it('is never less than a minute', () => {
+    expect(readingMinutes('Two words.')).toBe(1);
+    expect(readingMinutes('')).toBe(1);
+    expect(readingMinutes(undefined)).toBe(1);
+  });
+
+  it('counts a link by its text, not its target or caption', () => {
+    expect(readingMinutes(`[seen](/stills/a.jpg "${words(1000)}")`)).toBe(1);
+  });
+
+  it('leaves out images, HTML tags, comments and bare punctuation', () => {
+    expect(readingMinutes(`![${words(1000)}](a.png)`)).toBe(1);
+    expect(readingMinutes(`<img alt="${words(1000)}">`)).toBe(1);
+    expect(readingMinutes(`<!-- ${words(1000)} -->`)).toBe(1);
+    expect(readingMinutes('— '.repeat(1000))).toBe(1);
   });
 });

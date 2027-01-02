@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import Lightbox from '../../components/Lightbox.astro';
 import Playback from '../../components/Playback.astro';
 import Base from '../../layouts/Base.astro';
-import { formatDate, postDescription, postTitle, tagUrl, url } from '../../lib';
+import { formatDate, postDescription, postTitle, readingMinutes, tagUrl, url } from '../../lib';
 import { historyOf } from '../../player/data';
 import { histories, pagePosts } from '../../player/posts';
 import { SITE_TITLE } from '../../site';
@@ -58,6 +58,7 @@ const howto = post.id === HOWTO ? undefined : url(`posts/${HOWTO}/`);
       <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
       {/* Not a link: the old Blogger address now redirects back to this page. */}
       {fromBlogger && ' on Blogger'}
+      {' '}<span aria-hidden="true">·</span> {readingMinutes(post.body)} min read
     </p>
     {playback && <Playback src={url(`posts/${post.id}/playback.json`)} howto={howto} />}
     {
