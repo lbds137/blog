@@ -152,3 +152,12 @@ export function readingMinutes(body = ''): number {
   const words = text.split(' ').filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 }
+
+// Fewer sections than this and a post gets no list of them.
+const LISTED_SECTIONS = 5;
+
+// The headings in a post's "In this post" list: its h2s, or none when there are too few.
+export function sectionList<T extends { depth: number }>(headings: T[]): T[] {
+  const sections = headings.filter((heading) => heading.depth === 2);
+  return sections.length >= LISTED_SECTIONS ? sections : [];
+}

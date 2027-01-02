@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import Lightbox from '../../components/Lightbox.astro';
 import Playback from '../../components/Playback.astro';
 import Base from '../../layouts/Base.astro';
-import { formatDate, postDescription, postTitle, readingMinutes, tagUrl, url } from '../../lib';
+import { formatDate, postDescription, postTitle, readingMinutes, sectionList, tagUrl, url } from '../../lib';
 import { historyOf } from '../../player/data';
 import { histories, pagePosts } from '../../player/posts';
 import { SITE_TITLE } from '../../site';
@@ -15,7 +15,8 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content, remarkPluginFrontmatter } = await render(post);
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const sections = sectionList(headings);
 // Its edit history can play in its place; the build stops here when the file is missing.
 const { playback } = post.data;
 if (playback) await historyOf(post.id, histories);
@@ -68,6 +69,20 @@ const howto = post.id === HOWTO ? undefined : url(`posts/${HOWTO}/`);
             <li><a href={tagUrl(tag)}>{tag}</a></li>
           ))}
         </ul>
+      )
+    }
+    {
+      sections.length > 0 && (
+        <nav class="sections" aria-label="Sections in this post">
+          <details>
+            <summary>In this post: {sections.length} sections</summary>
+            <ul>
+              {sections.map((heading) => (
+                <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+              ))}
+            </ul>
+          </details>
+        </nav>
       )
     }
     {playback ? <div class="post-body"><Content /></div> : <Content />}
