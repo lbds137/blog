@@ -8,6 +8,8 @@ const schema = ({ image }: SchemaContext) =>
   z.object({
     title: z.string(),
     date: z.coerce.date(),
+    // The day the text last changed after it was published, shown beside the date.
+    updated: z.coerce.date().optional(),
     originalUrl: z.url().optional(),
     tags: z.array(z.string()).default([]),
     // Both optional, for link previews and search: a one-sentence summary and a preview

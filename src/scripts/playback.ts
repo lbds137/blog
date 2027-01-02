@@ -33,6 +33,9 @@ const lengthButtons = [...lengths.querySelectorAll<HTMLButtonElement>('button')]
 const liveBody = find('.post-body');
 const liveTitle = find('article > h1');
 const published = find('.post-meta time').textContent;
+const edited = document.querySelector('.post-meta .updated')?.textContent;
+// The post on the page is the edited one, where it was edited.
+const finished = edited ? `updated, ${edited}` : `published, ${published}`;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // The post as it was built (toTree undoes the lightbox script's changes to its links).
 const trees = (nodes: Iterable<Node>) => [...nodes].map(toTree).filter((tree) => tree !== undefined);
@@ -164,7 +167,7 @@ function say(text: string): void {
 
 function controls(): void {
   const still = reduced.matches;
-  say(ended ? `The end: the post as published, ${published}` : names[at]);
+  say(ended ? `The end: the post as ${finished}` : names[at]);
   slider.max = String(steps!.length);
   slider.value = String(at + 1);
   slider.setAttribute('aria-valuetext', status.textContent);
