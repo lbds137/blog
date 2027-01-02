@@ -9,6 +9,7 @@ import {
   postDescription,
   postTitle,
   readingMinutes,
+  sectionList,
   smartQuotes,
 } from './lib';
 
@@ -203,5 +204,20 @@ describe('readingMinutes', () => {
     expect(readingMinutes(`<img alt="${words(1000)}">`)).toBe(1);
     expect(readingMinutes(`<!-- ${words(1000)} -->`)).toBe(1);
     expect(readingMinutes('— '.repeat(1000))).toBe(1);
+  });
+});
+
+describe('sectionList', () => {
+  const heading = (depth: number, slug: string) => ({ depth, slug });
+  const four = ['a', 'b', 'c', 'd'].map((slug) => heading(2, slug));
+
+  it('lists nothing under five h2 headings, whatever other headings there are', () => {
+    expect(sectionList([])).toEqual([]);
+    expect(sectionList([...four, heading(3, 'x'), heading(1, 'y')])).toEqual([]);
+  });
+
+  it('lists the h2 headings alone, in order, from five', () => {
+    const five = [...four, heading(2, 'e')];
+    expect(sectionList([heading(3, 'x'), ...five, heading(3, 'y')])).toEqual(five);
   });
 });
