@@ -2,6 +2,7 @@
 title: "The Backrooms, Part 1: The Degrading Fractal"
 description: "What the Backrooms film set off in my head: The Stanley Parable, Mortyplicity, Plato, the Habsburgs, and a fractal that rots as you zoom in."
 date: 2026-10-22
+updated: 2027-01-02
 tags: ["film", "backrooms", "horror", "occult"]
 playback: true
 ---
@@ -39,6 +40,8 @@ Then something in one of Claude's replies jogged it, and the thing that had been
 
 Copies of copies also made me think of a hall of mirrors, or really a funhouse, where every mirror hands you back a twisted version of yourself. The film has its own version of that: walls that only work one way. In one scene Clark is looking for Kat, and she's on the other side of what looks to him like a solid wall, while from her side it's more like a one-way mirror. He puts the camera down, so from its point of view we watch him talk to the wall, while Kat, to her horror, can see what's behind him. Then something picks the camera up, Kat tells Clark to look behind him, and the footage cuts out. That one had my hair raised. It was clever and terrifying at the same time.
 
+## Thrones, wardrobes, and staircases
+
 After that first night, more kept coming over the following days and weeks. The morning after, it was [*Alice in Wonderland*](https://en.wikipedia.org/wiki/Alice%27s_Adventures_in_Wonderland): there's a room in the film where a hallway seems to narrow into the distance but is actually a steep climb up to a strange little door, [with a throne-like chair at the wrong size](/blog/stills/the-backrooms-part-1-the-degrading-fractal/giant-throne.jpg "Clark beside the giant throne. The little door is at the top of the ramp on the right."), and the whole thing has that dreamlike (or nightmarish) feel, except that nobody in the Backrooms talks to you. On a rewatch I noticed that the chair looks identical to the throne that broke under Clark while he was filming his pirate commercial. Down there it's giant, and Claude's way of putting it was that the place keeps his embarrassment at the size it felt.
 
 Later it was *Narnia*, with its hidden door into a world that plays by different rules. Claude added the part I'd missed: the way into [Narnia](https://en.wikipedia.org/wiki/The_Chronicles_of_Narnia) is a door hidden in a piece of furniture, and Clark runs a furniture store. Claude's other point stuck with me too. Narnia has an author, Aslan, the lion who sings it into being, and the Backrooms is the wardrobe with no Aslan.
@@ -60,6 +63,8 @@ The film shows this quite literally. Just before the dinner-table scene, the cam
 All this copying sent me back to Plato too, because the Backrooms is his idea in reverse. He thought the things we see are imperfect copies of perfect originals, which he called [Forms](https://en.wikipedia.org/wiki/Theory_of_forms), so that every chair you've ever sat in is a copy of the idea of a chair. The Backrooms is what you get if you keep going in the wrong direction: you describe something you saw, then describe your description, and so on, the telephone game of degradation.
 
 Lots of people besides Kane Parsons make Backrooms videos, and in one of them, from a series called [*No Escape*](https://www.youtube.com/watch?v=9DI6bJf03ko&list=PL6T85gHCyjn24csyvRDM14wzssj602kt0) by a channel called Complex Research, the cameraman walks through what looks like an art gallery where one room has the same two paintings repeated over and over. That made me laugh, because Claude had just told me that Plato didn't think much of painting: to him a painting was a copy of a copy.
+
+## Copies in real life
 
 There's a real-world version of this, and it isn't funny at all. When people or animals are bred too closely, genetic errors pile up instead of washing out. The Habsburgs, the royal family that ruled much of Europe for centuries, married their own cousins and nieces so often that the "Habsburg jaw" became a family trait. [A 2019 study](https://www.sci.news/biology/habsburg-jaw-inbreeding-07866.html) tied how severe it was to how inbred each of them was, and the worst case, Charles II of Spain, died in 1700 without children. [Pugs](https://en.wikipedia.org/wiki/Pug) are the same story in dogs, bred for flat faces for so long that many of them struggle to breathe. Nobody chose those outcomes. It's just what copying without a fresh source does over enough generations.
 

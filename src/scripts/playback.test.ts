@@ -46,8 +46,9 @@ const find = <T extends Element = HTMLElement>(selector: string) =>
 const bar = () => find('.playback-bar');
 const opener = () => find<HTMLButtonElement>('.playback-start');
 
-async function player({ lightboxFirst = false } = {}) {
+async function player({ lightboxFirst = false, updated = '' } = {}) {
   document.body.innerHTML = PAGE;
+  if (updated) find('.post-meta').insertAdjacentHTML('beforeend', `<time class="updated">${updated}</time>`);
   const body = find('.post-body');
   if (lightboxFirst) await import('./lightbox.ts');
   await import('./playback.ts');
@@ -111,6 +112,24 @@ describe('opening the player', () => {
       expect(find<HTMLInputElement>('.playback-slider').max).toBe('2');
     },
   );
+});
+
+describe('the end', () => {
+  const toTheEnd = async () => {
+    await open();
+    while (find('.playback-next').ariaDisabled !== 'true') find('.playback-next').click();
+    return find('.playback-status').textContent;
+  };
+
+  it('gives the day the post was published', async () => {
+    await player();
+    expect(await toTheEnd()).toBe('The end: the post as published, March 3, 2031');
+  });
+
+  it('gives the day it was updated, when it was', async () => {
+    await player({ updated: 'March 9, 2031' });
+    expect(await toTheEnd()).toBe('The end: the post as updated, March 9, 2031');
+  });
 });
 
 describe('the two lengths', () => {

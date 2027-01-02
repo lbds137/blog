@@ -18,7 +18,7 @@ const { post } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
 const sections = sectionList(headings);
 // Its edit history can play in its place; the build stops here when the file is missing.
-const { playback } = post.data;
+const { playback, updated } = post.data;
 if (playback) await historyOf(post.id, histories);
 // Without a front-matter image, the preview is the post's generated card (src/pages/og/).
 const img = post.data.image
@@ -43,6 +43,7 @@ const howto = post.id === HOWTO ? undefined : url(`posts/${HOWTO}/`);
   description={postDescription(post)}
   type="article"
   published={post.data.date}
+  updated={post.data.updated}
   image={img
     ? { src: img.src, width: 1200, height: 630, alt: title }
     : {
@@ -59,6 +60,12 @@ const howto = post.id === HOWTO ? undefined : url(`posts/${HOWTO}/`);
       <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
       {/* Not a link: the old Blogger address now redirects back to this page. */}
       {fromBlogger && ' on Blogger'}
+      {updated && (
+        <>
+          {' '}<span aria-hidden="true">·</span> Updated{' '}
+          <time class="updated" datetime={updated.toISOString()}>{formatDate(updated)}</time>
+        </>
+      )}
       {' '}<span aria-hidden="true">·</span> {readingMinutes(post.body)} min read
     </p>
     {playback && <Playback src={url(`posts/${post.id}/playback.json`)} howto={howto} />}

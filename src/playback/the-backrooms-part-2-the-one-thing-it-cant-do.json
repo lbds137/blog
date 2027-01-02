@@ -6050,6 +6050,249 @@
     }
    ],
    "title": true
+  },
+  {
+   "date": "2026-12-26",
+   "edits": [
+    {
+     "at": 10,
+     "delete": 0,
+     "insert": [
+      "This ",
+      "is ",
+      "the ",
+      "second ",
+      "of ",
+      "four ",
+      "posts ",
+      "about ",
+      "the ",
+      "*Backrooms* ",
+      "film. "
+     ]
+    },
+    {
+     "at": 25,
+     "delete": 1,
+     "insert": [
+      "1](/blog/posts/the-backrooms-part-1-the-degrading-fractal/), "
+     ]
+    },
+    {
+     "at": 31,
+     "delete": 2,
+     "insert": []
+    },
+    {
+     "at": 115,
+     "delete": 9,
+     "insert": [
+      "you're ",
+      "starting ",
+      "here, "
+     ]
+    },
+    {
+     "at": 122,
+     "delete": 3,
+     "insert": [
+      "fuller ",
+      "summary, ",
+      "but ",
+      "the "
+     ]
+    },
+    {
+     "at": 913,
+     "delete": 1,
+     "insert": [
+      "[until "
+     ]
+    },
+    {
+     "at": 917,
+     "delete": 1,
+     "insert": [
+      "eyes](/blog/stills/the-backrooms-part-2-the-one-thing-it-cant-do/six-eyed-man.jpg ",
+      "\"The ",
+      "six-eyed ",
+      "man ",
+      "at ",
+      "Clark's ",
+      "dinner ",
+      "table.\"), "
+     ]
+    },
+    {
+     "at": 1532,
+     "delete": 1,
+     "insert": [
+      "[The "
+     ]
+    },
+    {
+     "at": 1541,
+     "delete": 1,
+     "insert": [
+      "him](/blog/stills/the-backrooms-part-2-the-one-thing-it-cant-do/woman-in-red.jpg ",
+      "\"Clark ",
+      "at ",
+      "the ",
+      "head ",
+      "of ",
+      "his ",
+      "table, ",
+      "with ",
+      "the ",
+      "woman ",
+      "in ",
+      "red ",
+      "behind ",
+      "him.\") "
+     ]
+    },
+    {
+     "at": 1721,
+     "delete": 1,
+     "insert": [
+      "[the "
+     ]
+    },
+    {
+     "at": 1729,
+     "delete": 0,
+     "insert": [
+      "lamp](/blog/stills/the-backrooms-part-2-the-one-thing-it-cant-do/lamp.jpg ",
+      "\"Mary ",
+      "at ",
+      "the ",
+      "table, ",
+      "and ",
+      "the ",
+      "man ",
+      "in ",
+      "the ",
+      "wheelchair ",
+      "with ",
+      "his "
+     ]
+    },
+    {
+     "at": 1743,
+     "delete": 0,
+     "insert": [
+      "on.\") "
+     ]
+    },
+    {
+     "at": 2070,
+     "delete": 1,
+     "insert": [
+      "[a "
+     ]
+    },
+    {
+     "at": 2079,
+     "delete": 1,
+     "insert": [
+      "angle](/blog/stills/the-backrooms-part-2-the-one-thing-it-cant-do/corner.jpg ",
+      "\"The ",
+      "walls ",
+      "behind ",
+      "Mary ",
+      "close ",
+      "in ",
+      "to ",
+      "a ",
+      "narrow ",
+      "corner.\"), "
+     ]
+    },
+    {
+     "at": 2093,
+     "delete": 1,
+     "insert": [
+      "[his "
+     ]
+    },
+    {
+     "at": 2097,
+     "delete": 1,
+     "insert": [
+      "store](/blog/stills/the-backrooms-part-2-the-one-thing-it-cant-do/office.jpg ",
+      "\"Clark's ",
+      "office, ",
+      "with ",
+      "its ",
+      "own ",
+      "odd ",
+      "corner.\"). "
+     ]
+    }
+   ],
+   "title": true
+  },
+  {
+   "date": "2027-01-02",
+   "edits": [
+    {
+     "at": 846,
+     "delete": 0,
+     "insert": [
+      "## ",
+      "Out ",
+      "of ",
+      "sync\n\n"
+     ]
+    },
+    {
+     "at": 852,
+     "delete": 1,
+     "insert": [
+      "the "
+     ]
+    },
+    {
+     "at": 854,
+     "delete": 0,
+     "insert": [
+      "of ",
+      "the ",
+      "Abyss "
+     ]
+    },
+    {
+     "at": 1518,
+     "delete": 0,
+     "insert": [
+      "## ",
+      "Dinner ",
+      "at ",
+      "Clark's\n\n"
+     ]
+    },
+    {
+     "at": 1523,
+     "delete": 1,
+     "insert": [
+      "Mary "
+     ]
+    },
+    {
+     "at": 2716,
+     "delete": 0,
+     "insert": [
+      "## ",
+      "A ",
+      "little ",
+      "of ",
+      "myself ",
+      "in ",
+      "Clark\n\n"
+     ]
+    }
+   ],
+   "title": true
   }
  ]
 }

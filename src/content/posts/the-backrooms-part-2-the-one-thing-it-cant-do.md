@@ -2,6 +2,7 @@
 title: "The Backrooms, Part 2: The One Thing It Can't Do"
 description: "Where the Backrooms film led me next: the Abyss of Western occultism, Clark's dinner table, a six-eyed man who blinks, and the one thing the Backrooms can't do."
 date: 2026-10-27
+updated: 2027-01-02
 tags: ["film", "backrooms", "horror", "occult"]
 playback: true
 ---
@@ -27,7 +28,9 @@ Seen that way, the Backrooms is basically the Abyss, and the degraded copies you
 
 That first night I also wondered whether your odds in there depend on the state of your mind going in. The place wears you down the longer you stay, so if you're already carrying something unresolved, things probably fall apart faster. Clark and Mary are both carrying plenty. I even asked Claude what would happen if Jesus wandered in on his second coming. Would he see degraded crosses everywhere? Would even someone in perfect mental health lose it, just more slowly? I keep thinking about it.
 
-Clark fails that test about as clearly as anyone could. Later in the film, at the dinner table where he ends up holding Mary captive, he tells her that he thinks the copies are better than the originals, because they don't feel anything. To prove it, he sticks a knife in the neck of one of them, a bearded man whose face has been copied over itself [until he has six eyes](/blog/stills/the-backrooms-part-2-the-one-thing-it-cant-do/six-eyed-man.jpg "The six-eyed man at Clark's dinner table."), and the man doesn't react. Clark envies that. [Georgia Dow](https://www.youtube.com/watch?v=-x7nmr01ZR0), a therapist who analyzes films on YouTube, points out that his own feelings are painful enough that he drinks to get away from them, and that down there he's surrounded himself with people who can't leave him and can't be hurt by him. That's what failing the Abyss looks like: instead of crossing, you come apart.
+## Out of sync
+
+Clark fails the test of the Abyss about as clearly as anyone could. Later in the film, at the dinner table where he ends up holding Mary captive, he tells her that he thinks the copies are better than the originals, because they don't feel anything. To prove it, he sticks a knife in the neck of one of them, a bearded man whose face has been copied over itself [until he has six eyes](/blog/stills/the-backrooms-part-2-the-one-thing-it-cant-do/six-eyed-man.jpg "The six-eyed man at Clark's dinner table."), and the man doesn't react. Clark envies that. [Georgia Dow](https://www.youtube.com/watch?v=-x7nmr01ZR0), a therapist who analyzes films on YouTube, points out that his own feelings are painful enough that he drinks to get away from them, and that down there he's surrounded himself with people who can't leave him and can't be hurt by him. That's what failing the Abyss looks like: instead of crossing, you come apart.
 
 Except the man isn't as empty as Clark thinks. I didn't catch it myself. Months after my first watch, someone [posted a clip on Reddit](https://www.reddit.com/r/backroomsfilm/comments/1wxqkuo/i_never_noticed_that_he_blinks/) showing that with the knife still in his neck he blinks, and his three pairs of eyes blink out of step with each other. Blinking is involuntary, so something in there is still running. Clark's proof that the copies feel nothing sits in the same shot as the evidence against it, and the film never points it out, which to me makes it one of the most horrifying details in the whole thing.
 
@@ -43,7 +46,9 @@ She finds him in the Backrooms right after coming across a wall covered in his d
 
 Then comes heavy thumping from something heading their way, probably drawn by their voices, and he says, "Stay calm. It's only me." So by then he's already met the pirate copy of himself, and I half wonder whether they're working together. Near the end of the film, Phil, the Async scientist who interviews her, shows Mary a badly redacted photo of Clark facing the pirate, as if they're talking, taken by a camera we never see. Back in the Backrooms, Clark grabs her and cuts off her air until she passes out, telling her as he does it that it's for her own good. How is that for her own good? That's when you understand how far gone he is.
 
-When she wakes up, she's tied to a chair at his dinner table, and he's built himself a household down there. [The red-haired woman in a red suit standing behind him](/blog/stills/the-backrooms-part-2-the-one-thing-it-cant-do/woman-in-red.jpg "Clark at the head of his table, with the woman in red behind him.") plays the part of his wife, Barbara. I used to take her for a copy of Barbara, but the consensus online is that she's a stand-in for Barbara rather than a copy of her.
+## Dinner at Clark's
+
+When Mary wakes up, she's tied to a chair at his dinner table, and he's built himself a household down there. [The red-haired woman in a red suit standing behind him](/blog/stills/the-backrooms-part-2-the-one-thing-it-cant-do/woman-in-red.jpg "Clark at the head of his table, with the woman in red behind him.") plays the part of his wife, Barbara. I used to take her for a copy of Barbara, but the consensus online is that she's a stand-in for Barbara rather than a copy of her.
 
 She's the same figure that came after him in a room decorated for Christmas. That was earlier in the film, just after the pirate dragged Bobby away, when Clark had lost Kat and was still running from it. A man in a wheelchair was there too, turning on his lamp as Clark walked past the tree. So Clark must have gone back there at some point, and it seems he made friends with them. We don't know how long he's been down there, but he's been putting down roots.
 
@@ -70,6 +75,8 @@ Mary's answer is the one clean bit of consent in the film: "Then stay. Right whe
 What comes is the pirate copy of Clark, and it bites him, and I don't think the timing is an accident. Change is the one thing the Backrooms can't do. It can only copy, and every copy is a little worse than the last, so when Clark says out loud that he won't change, he stops being someone passing through and becomes part of the place. Someone on Reddit matched the bite to Goya's painting [*Saturn Devouring His Son*](https://en.wikipedia.org/wiki/Saturn_Devouring_His_Son), and I can't unsee it now.
 
 Georgia Dow reads the pirate as Clark's shadow, and the bite as Clark finally giving it permission to keep being what it is, so that it consumes him the way he consumed the people around him. Even so, I don't think the pirate is malicious. None of the copies are, as far as I can tell. They're just deprived of their minds, and the pirate is the hungriest of them.
+
+## A little of myself in Clark
 
 One last thing about Clark. I think he's a more relatable character than he first looks, and not just to me. A lot of people find adult life disappointing. Not everyone, but many of us give up on our dreams at some point in exchange for a more practical life. Clark wanted to be an architect, and instead he's running a furniture store that's failing, separated from his wife and sleeping on the display beds. So when a man who wanted to design buildings finds an endless building under his own store (that way of putting it is Claude's), it's not hard to see why he can't stay away from it.
 

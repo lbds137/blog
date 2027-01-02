@@ -5238,6 +5238,190 @@
     }
    ],
    "title": true
+  },
+  {
+   "date": "2026-12-26",
+   "edits": [
+    {
+     "at": 1378,
+     "delete": 1,
+     "insert": [
+      "[a "
+     ]
+    },
+    {
+     "at": 1387,
+     "delete": 1,
+     "insert": [
+      "middle](/blog/stills/the-backrooms-part-1-the-degrading-fractal/pit-room.jpg ",
+      "\"Mary ",
+      "on ",
+      "the ",
+      "ledge ",
+      "of ",
+      "the ",
+      "pit ",
+      "room. ",
+      "The ",
+      "floors ",
+      "below ",
+      "are ",
+      "cut ",
+      "away.\"), "
+     ]
+    },
+    {
+     "at": 1789,
+     "delete": 1,
+     "insert": [
+      "[with "
+     ]
+    },
+    {
+     "at": 1796,
+     "delete": 1,
+     "insert": [
+      "size](/blog/stills/the-backrooms-part-1-the-degrading-fractal/giant-throne.jpg ",
+      "\"Clark ",
+      "beside ",
+      "the ",
+      "giant ",
+      "throne. ",
+      "The ",
+      "little ",
+      "door ",
+      "is ",
+      "at ",
+      "the ",
+      "top ",
+      "of ",
+      "the ",
+      "ramp ",
+      "on ",
+      "the ",
+      "right.\"), "
+     ]
+    },
+    {
+     "at": 2007,
+     "delete": 1,
+     "insert": [
+      "[a "
+     ]
+    },
+    {
+     "at": 2014,
+     "delete": 1,
+     "insert": [
+      "up](/blog/stills/the-backrooms-part-1-the-degrading-fractal/hallway-on-end.jpg ",
+      "\"Bobby's ",
+      "camcorder, ",
+      "looking ",
+      "up ",
+      "the ",
+      "hallway.\"). "
+     ]
+    },
+    {
+     "at": 2454,
+     "delete": 1,
+     "insert": [
+      "[then "
+     ]
+    },
+    {
+     "at": 2458,
+     "delete": 1,
+     "insert": [
+      "it](/blog/stills/the-backrooms-part-1-the-degrading-fractal/house-copy.jpg ",
+      "\"One ",
+      "of ",
+      "the ",
+      "copies ",
+      "of ",
+      "Mary's ",
+      "living ",
+      "room, ",
+      "with ",
+      "the ",
+      "furniture ",
+      "sinking ",
+      "into ",
+      "the ",
+      "floor.\"), "
+     ]
+    },
+    {
+     "at": 2494,
+     "delete": 0,
+     "insert": [
+      "[an ",
+      "empty ",
+      "room ",
+      "with ",
+      "a ",
+      "dark ",
+      "archway](/blog/stills/the-backrooms-part-1-the-degrading-fractal/last-copy.jpg ",
+      "\"The ",
+      "last ",
+      "level: "
+     ]
+    },
+    {
+     "at": 2510,
+     "delete": 1,
+     "insert": [
+      "archway ",
+      "and ",
+      "one ",
+      "ceiling ",
+      "light.\"), "
+     ]
+    },
+    {
+     "at": 3079,
+     "delete": 1,
+     "insert": [
+      "[into "
+     ]
+    },
+    {
+     "at": 3087,
+     "delete": 1,
+     "insert": [
+      "Clark](/blog/posts/the-backrooms-part-2-the-one-thing-it-cant-do/). "
+     ]
+    }
+   ],
+   "title": true
+  },
+  {
+   "date": "2027-01-02",
+   "edits": [
+    {
+     "at": 1741,
+     "delete": 0,
+     "insert": [
+      "## ",
+      "Thrones, ",
+      "wardrobes, ",
+      "and ",
+      "staircases\n\n"
+     ]
+    },
+    {
+     "at": 2714,
+     "delete": 0,
+     "insert": [
+      "## ",
+      "Copies ",
+      "in ",
+      "real ",
+      "life\n\n"
+     ]
+    }
+   ],
+   "title": true
   }
  ]
 }
