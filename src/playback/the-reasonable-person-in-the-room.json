@@ -8603,6 +8603,55 @@
    "title": true
   },
   {
+   "date": "2026-11-13",
+   "edits": [
+    {
+     "at": 1909,
+     "delete": 2,
+     "insert": [
+      "Trump ",
+      "administration "
+     ]
+    },
+    {
+     "at": 2074,
+     "delete": 1,
+     "insert": [
+      "'scientific' "
+     ]
+    },
+    {
+     "at": 2132,
+     "delete": 1,
+     "insert": [
+      "'fun' "
+     ]
+    },
+    {
+     "at": 3755,
+     "delete": 1,
+     "insert": [
+      "'a "
+     ]
+    },
+    {
+     "at": 3758,
+     "delete": 1,
+     "insert": [
+      "woman' "
+     ]
+    },
+    {
+     "at": 3761,
+     "delete": 1,
+     "insert": [
+      "'rebel' "
+     ]
+    }
+   ],
+   "title": true
+  },
+  {
    "date": "2026-11-15",
    "edits": [
     {

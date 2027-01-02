@@ -46,6 +46,8 @@ file is missing or doesn't replay.
 - The author reads the list the command writes before the file is committed here, not after.
 - The deadname pass covers every old version in the file, not only the finished text.
 - Then: copy the file in, set the flag, look at the post under `astro dev`, push.
+- A published post that is edited gets the edit as one more version in its file, and that day as
+  `updated:` in the front matter. `src/content/playback.test.ts` fails while either is missing.
 - `/posts/playback-sample/` under `astro dev` is a made-up post for trying the player. It is in no
   build (`src/content/samples/`).
 - `src/markdown.ts` holds the Markdown plugins for the posts and the old versions alike: add one there.

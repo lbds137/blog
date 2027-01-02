@@ -2,6 +2,7 @@
 title: "The Backrooms, Part 4: The Window Within"
 description: "The last of my Backrooms posts: Mary, the tables she keeps ending up at, how she gets out of a place that only copies, what the ending shows, and what coming back does to you."
 date: 2026-11-09
+updated: 2026-12-26
 tags: ["film", "backrooms", "horror", "occult"]
 playback: true
 ---

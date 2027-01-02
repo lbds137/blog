@@ -2,6 +2,7 @@
 title: "Obsession, Part 1: The Wish Was Already in Him"
 description: "The first twenty minutes of Obsession: a rehearsed speech, a dead cat, a necklace he puts back, a direct question he ducks, and a wish that says exactly what he wants."
 date: 2026-12-26
+updated: 2026-12-27
 tags: ["film", "obsession", "horror"]
 playback: true
 ---

@@ -5969,6 +5969,159 @@
     }
    ],
    "title": true
+  },
+  {
+   "date": "2026-12-26",
+   "edits": [
+    {
+     "at": 851,
+     "delete": 1,
+     "insert": [
+      "[a "
+     ]
+    },
+    {
+     "at": 860,
+     "delete": 1,
+     "insert": [
+      "sign](/blog/stills/the-backrooms-part-4-the-window-within/street.jpg ",
+      "\"Mary ",
+      "in ",
+      "the ",
+      "street, ",
+      "under ",
+      "the ",
+      "drop ",
+      "ceiling.\"), "
+     ]
+    },
+    {
+     "at": 961,
+     "delete": 1,
+     "insert": [
+      "[edges "
+     ]
+    },
+    {
+     "at": 968,
+     "delete": 1,
+     "insert": [
+      "walls](/blog/stills/the-backrooms-part-4-the-window-within/pit-room.jpg ",
+      "\"Mary ",
+      "on ",
+      "the ",
+      "ledge, ",
+      "with ",
+      "the ",
+      "stairs ",
+      "up ",
+      "to ",
+      "the ",
+      "hole ",
+      "in ",
+      "the ",
+      "ceiling.\") "
+     ]
+    },
+    {
+     "at": 1905,
+     "delete": 1,
+     "insert": [
+      "[the "
+     ]
+    },
+    {
+     "at": 1912,
+     "delete": 1,
+     "insert": [
+      "line](/blog/stills/the-backrooms-part-4-the-window-within/interview.jpg ",
+      "\"Mary ",
+      "in ",
+      "Async's ",
+      "interview ",
+      "room.\"). "
+     ]
+    },
+    {
+     "at": 2269,
+     "delete": 1,
+     "insert": [
+      "[a "
+     ]
+    },
+    {
+     "at": 2278,
+     "delete": 1,
+     "insert": [
+      "store](/blog/stills/the-backrooms-part-4-the-window-within/store-copy.jpg ",
+      "\"The ",
+      "copy ",
+      "of ",
+      "the ",
+      "parking ",
+      "lot, ",
+      "with ",
+      "the ",
+      "store's ",
+      "sign ",
+      "backwards ",
+      "and ",
+      "the ",
+      "cars ",
+      "sinking ",
+      "into ",
+      "the ",
+      "ground.\"). "
+     ]
+    },
+    {
+     "at": 2319,
+     "delete": 1,
+     "insert": [
+      "[a "
+     ]
+    },
+    {
+     "at": 2331,
+     "delete": 1,
+     "insert": [
+      "it](/blog/stills/the-backrooms-part-4-the-window-within/last-room.jpg ",
+      "\"The ",
+      "copied ",
+      "interview ",
+      "room, ",
+      "with ",
+      "Mary ",
+      "in ",
+      "a ",
+      "folding ",
+      "chair ",
+      "facing ",
+      "the ",
+      "lit ",
+      "windows.\").\n\n"
+     ]
+    },
+    {
+     "at": 2381,
+     "delete": 1,
+     "insert": [
+      "[Her "
+     ]
+    },
+    {
+     "at": 2386,
+     "delete": 1,
+     "insert": [
+      "up](/blog/stills/the-backrooms-part-4-the-window-within/mary-copy.jpg ",
+      "\"The ",
+      "copy ",
+      "of ",
+      "Mary.\"), "
+     ]
+    }
+   ],
+   "title": true
   }
  ]
 }
