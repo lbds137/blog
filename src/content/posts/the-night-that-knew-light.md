@@ -3,6 +3,7 @@ title: "The Night That Knew Light"
 description: "How a Disney cartoon about a human girl learning magic got me past being afraid of the light, with a detour through glyphs, Hebrew, and gematria."
 date: 2027-01-01
 tags: ["occult", "kabbalah", "animation"]
+playback: true
 ---
 In December 2022, I realized something painfully obvious about [*The Owl House*](https://en.wikipedia.org/wiki/The_Owl_House), a Disney cartoon I'd already been a fan of for a couple of years. Its main character, Luz Noceda, is literally a light bringer figure. Not only does her name mean "light" in Spanish, but the first spell she learns is the light spell, and her arrival in the world of witches and demons upends the social order in order to make things better. "Light bringer" is also what the name [Lucifer](https://en.wikipedia.org/wiki/Lucifer) means in Latin, and Lucifer is somebody I've had a complicated relationship with for years. That's 100% an issue on my end, because he's done absolutely nothing wrong, and I feel guilty about it. I'd never let him get as close as I wanted to, and then a cartoon teenager in a cat hoodie managed to get through to me.
 
