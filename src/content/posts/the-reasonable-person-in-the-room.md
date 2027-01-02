@@ -2,6 +2,7 @@
 title: "The Reasonable Person in the Room"
 description: "My high school French teacher keeps writing Facebook essays about trans women in sports. This is about being somebody's thought experiment, and about how liberals keep failing trans people while patting themselves on the back for being so thoughtful."
 date: 2026-11-13
+updated: 2026-11-15
 tags: ["transgender", "politics"]
 playback: true
 ---

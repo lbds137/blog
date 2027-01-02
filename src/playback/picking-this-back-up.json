@@ -1473,6 +1473,76 @@
     }
    ],
    "title": true
+  },
+  {
+   "date": "2026-11-09",
+   "edits": [
+    {
+     "at": 34,
+     "delete": 6,
+     "insert": []
+    },
+    {
+     "at": 361,
+     "delete": 1,
+     "insert": [
+      "summer "
+     ]
+    },
+    {
+     "at": 480,
+     "delete": 0,
+     "insert": [
+      "the "
+     ]
+    },
+    {
+     "at": 491,
+     "delete": 1,
+     "insert": [
+      "bot ",
+      "I ",
+      "use "
+     ]
+    },
+    {
+     "at": 503,
+     "delete": 3,
+     "insert": [
+      "servers; ",
+      "they've "
+     ]
+    },
+    {
+     "at": 508,
+     "delete": 3,
+     "insert": []
+    },
+    {
+     "at": 825,
+     "delete": 5,
+     "insert": [
+      "the ",
+      "odd ",
+      "detour. "
+     ]
+    },
+    {
+     "at": 857,
+     "delete": 1,
+     "insert": [
+      "[a "
+     ]
+    },
+    {
+     "at": 864,
+     "delete": 1,
+     "insert": [
+      "rewatching](/blog/posts/the-backrooms-part-1-the-degrading-fractal/)."
+     ]
+    }
+   ],
+   "title": true
   }
  ]
 }

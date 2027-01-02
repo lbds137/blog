@@ -2,6 +2,7 @@
 title: "The Backrooms, Part 3: Every Place That Ever Was"
 description: "The place itself and Async, the research institute that opened the way in: the rules of a place that only copies, footage from before Clark ever goes in, a recording like the one NASA sent to aliens, and bait for the pirate."
 date: 2026-11-01
+updated: 2026-12-26
 tags: ["film", "backrooms", "horror", "occult"]
 playback: true
 ---
