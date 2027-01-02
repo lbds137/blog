@@ -63,6 +63,8 @@ body {
   font-family: var(--serif);
   font-size: 1.25rem;
   line-height: 1.6;
+  /* EB Garamond's space is narrow, and its J hangs into it: "anything Jesus" read as one word. */
+  word-spacing: 0.05em;
   -webkit-text-size-adjust: 100%;
 }
 
