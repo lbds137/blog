@@ -111,6 +111,12 @@ const { src, howto } = Astro.props;
     display: flex;
     flex: none;
   }
+  /* Beside them on a small phone, the line at the end takes three. */
+  @media (max-width: 24rem) {
+    .playback-lengths {
+      min-height: 3.1rem;
+    }
+  }
   .playback-bar .playback-lengths button {
     min-width: 3.6rem;
     line-height: 1.35;

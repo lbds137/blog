@@ -43,7 +43,8 @@ const live = trees(liveBody.childNodes);
 const images = trees(liveBody.querySelectorAll('img'));
 
 let drafts: Draft[] = [];
-let takes: Record<Length, number> = { quick: 0, full: 0 }; // the whole playback, at 1x
+// The whole playback, at 1x and without the page's waits: those depend on the screen.
+let takes: Record<Length, number> = { quick: 0, full: 0 };
 let length: Length = 'quick';
 let steps: Step[] | undefined; // at the chosen length
 let names: string[] = []; // what the status line says at each step
@@ -72,7 +73,8 @@ let moved = { by: 0, at: 0 }; // the page's last movement
 let grown = { by: 0, at: 0 }; // and the text's
 let wait = 0; // before either turns round. In real time at every speed: at 4x a page that turned
 // four times as fast would shake again, so a much reworded post plays at less than 4x.
-let spare = 0; // what all the waits together may still take
+// What Quick's waits together may still take. Full's have no limit, and take nothing from Quick's.
+let spare = 0;
 let stage: Stage | undefined; // there while the player is open
 
 let at = 0; // the step, and the time in it at 1x
@@ -304,8 +306,12 @@ function prepare(play: Play, y: number): void {
     following ? turn(plan.to - y, moved.by, now - moved.at) : 0,
     turn(grows, grown.by, now - grown.at + until),
   );
-  wait = Math.min(longest, spare);
-  spare -= wait / Math.max(1, speed);
+  if (length === 'full') {
+    wait = longest;
+  } else {
+    wait = Math.min(longest, spare);
+    spare -= wait / Math.max(1, speed);
+  }
 }
 
 function finish(): void {
@@ -320,13 +326,8 @@ function setLength(to: Length): void {
   const from = marks(steps![at]);
   length = to;
   steps = timed(drafts, to);
-  spare = allowance();
   show(at, sameMoment(from, marks(steps[at]), time));
 }
-
-// What the waits may add up to. Full has no limit to keep to, and a long playback would use up
-// Quick's part of the way through.
-const allowance = () => (length === 'full' ? Infinity : PACE.waits);
 
 // A version chosen by hand: while playing it types from its start; paused, it is there whole.
 function go(step: number): void {
@@ -464,7 +465,7 @@ async function open(): Promise<void> {
 
 function start(): void {
   ended = false;
-  spare = allowance();
+  spare = PACE.waits;
   show(0, 0);
   scrollTo(Math.min(window.scrollY, stage!.title.getBoundingClientRect().top + window.scrollY - 24));
   setFollowing(true);

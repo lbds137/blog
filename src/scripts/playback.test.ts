@@ -32,7 +32,7 @@ const PAGE = `
       ><button data-length="full">Full <span></span></button></div>
     <input type="range" class="playback-slider">
     <button class="playback-previous"></button><button class="playback-play"></button>
-    <button class="playback-next"></button><label><select class="playback-speed"></select></label>
+    <button class="playback-next"></button><label><select class="playback-speed"><option>0.25</option><option selected>1</option></select></label>
     <button class="playback-follow" hidden></button><button class="playback-close"></button>
   </div>
   <dialog class="lightbox">
@@ -134,6 +134,15 @@ describe('the end', () => {
 
 describe('the two lengths', () => {
   const button = (length: string) => find<HTMLButtonElement>(`[data-length="${length}"]`);
+  const minutes = (length: string) => Number(button(length).textContent!.match(/(\d+) min/)![1]);
+  // The same small change back and forth, often enough to need more than Quick's time.
+  const openLong = async () => {
+    const versions = Array.from({ length: 201 }, (_, i) => ({ date: 'March 1, 2031', blocks: [i % 2] }));
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ ...DATA, versions })));
+    await player();
+    await open();
+    expect(find('.playback-lengths').hidden).toBe(false);
+  };
 
   it('are not offered when they would be about the same', async () => {
     await player();
@@ -142,16 +151,10 @@ describe('the two lengths', () => {
   });
 
   it('say how long each takes, and changing them keeps the version', async () => {
-    // The same small change back and forth, often enough to need more than Quick's time.
-    const versions = Array.from({ length: 201 }, (_, i) => ({ date: 'March 1, 2031', blocks: [i % 2] }));
-    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ ...DATA, versions })));
-    await player();
-    await open();
-    expect(find('.playback-lengths').hidden).toBe(false);
+    await openLong();
     expect(button('quick').ariaPressed).toBe('true');
     expect(button('quick').textContent).toBe('Quick 3 min');
-    const full = Number(button('full').textContent!.match(/Full (\d+) min/)![1]);
-    expect(full).toBeGreaterThan(5);
+    expect(minutes('full')).toBeGreaterThan(5);
 
     const slider = find<HTMLInputElement>('.playback-slider');
     slider.value = '40';
@@ -161,6 +164,31 @@ describe('the two lengths', () => {
     expect(button('quick').ariaPressed).toBe('false');
     expect(slider.value).toBe('40');
     expect(find('.playback-status').textContent).toContain('Version 40 of');
+  });
+
+  it('say how long each takes at the chosen speed', async () => {
+    await openLong();
+    const full = minutes('full');
+    const speed = find<HTMLSelectElement>('.playback-speed');
+    speed.value = '0.25';
+    speed.dispatchEvent(new Event('change'));
+    expect(minutes('quick')).toBe(11);
+    expect(minutes('full') / full).toBeCloseTo(4, 0);
+  });
+
+  it('can be changed at the end, which stays the end', async () => {
+    await openLong();
+    const slider = find<HTMLInputElement>('.playback-slider');
+    slider.value = slider.max;
+    slider.dispatchEvent(new Event('input'));
+    find('.playback-next').click();
+    const end = 'The end: the post as published, March 3, 2031';
+    expect(find('.playback-status').textContent).toBe(end);
+    for (const length of ['full', 'quick']) {
+      button(length).click();
+      expect(find('.playback-status').textContent).toBe(end);
+      expect(find('.playback-next').ariaDisabled).toBe('true');
+    }
   });
 });
 
