@@ -27,7 +27,10 @@ const PAGE = `
     <div class="post-body"><p>See <a href="/blog/stills/p/door.jpg" title="A red door" class="still" data-still="">the door</a>.</p></div>
   </article>
   <div class="playback-bar" hidden>
-    <p class="playback-status"></p><input type="range" class="playback-slider">
+    <p class="playback-status"></p>
+    <div class="playback-lengths" hidden><button data-length="quick">Quick <span></span></button
+      ><button data-length="full">Full <span></span></button></div>
+    <input type="range" class="playback-slider">
     <button class="playback-previous"></button><button class="playback-play"></button>
     <button class="playback-next"></button><label><select class="playback-speed"></select></label>
     <button class="playback-follow" hidden></button><button class="playback-close"></button>
@@ -108,6 +111,38 @@ describe('opening the player', () => {
       expect(find<HTMLInputElement>('.playback-slider').max).toBe('2');
     },
   );
+});
+
+describe('the two lengths', () => {
+  const button = (length: string) => find<HTMLButtonElement>(`[data-length="${length}"]`);
+
+  it('are not offered when they would be about the same', async () => {
+    await player();
+    await open();
+    expect(find('.playback-lengths').hidden).toBe(true);
+  });
+
+  it('say how long each takes, and changing them keeps the version', async () => {
+    // The same small change back and forth, often enough to need more than Quick's time.
+    const versions = Array.from({ length: 201 }, (_, i) => ({ date: 'March 1, 2031', blocks: [i % 2] }));
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ ...DATA, versions })));
+    await player();
+    await open();
+    expect(find('.playback-lengths').hidden).toBe(false);
+    expect(button('quick').ariaPressed).toBe('true');
+    expect(button('quick').textContent).toBe('Quick 3 min');
+    const full = Number(button('full').textContent!.match(/Full (\d+) min/)![1]);
+    expect(full).toBeGreaterThan(5);
+
+    const slider = find<HTMLInputElement>('.playback-slider');
+    slider.value = '40';
+    slider.dispatchEvent(new Event('input'));
+    button('full').click();
+    expect(button('full').ariaPressed).toBe('true');
+    expect(button('quick').ariaPressed).toBe('false');
+    expect(slider.value).toBe('40');
+    expect(find('.playback-status').textContent).toContain('Version 40 of');
+  });
 });
 
 describe('closing the player', () => {

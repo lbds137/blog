@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildPlayback, type History } from './data';
 import { type Tree, type Unit, changes, treeAt } from './model';
-import { PACE, type Version, caretAt, schedule, totalTime } from './schedule';
+import { PACE, type Version, caretAt, compare, marks, sameMoment, schedule, timed, totalTime } from './schedule';
 import long from './testdata/long.json';
 import short from './testdata/short.json';
 
@@ -55,6 +55,53 @@ describe('the length of a playback', () => {
       blocks: [p(`${words(30)} fix${v}`)],
     }));
     expect(totalTime(schedule(fixes))).toBeLessThanOrEqual(PACE.most + 1);
+  });
+});
+
+describe('the full length', () => {
+  const letter = (versions: Version[], length: 'quick' | 'full') => {
+    const small = schedule(versions, length).flatMap((step) => step.plays).at(-1)!;
+    return perLetter(small.words.filter((u) => u.state === 1));
+  };
+  const fixed = (versions: Version[]): Version[] => {
+    const { title, blocks } = versions.at(-1)!;
+    return [...versions, { title, blocks: [...blocks, p('a last thought')] }];
+  };
+
+  it('types a small edit at the same pace however long the history, and Quick does not', () => {
+    const [few, many] = [fixed(sixty.slice(0, 2)), fixed([...sixty, ...sixty.toReversed(), ...sixty])];
+    expect(letter(many, 'full')).toBeCloseTo(letter(few, 'full'));
+    expect(letter(many, 'quick')).toBeLessThan(letter(few, 'quick') * 0.8);
+  });
+
+  it('grows with the history', () => {
+    const once = totalTime(schedule(sixty.slice(0, 30), 'full'));
+    expect(totalTime(schedule(sixty, 'full'))).toBeGreaterThan(once * 1.9);
+    expect(once).toBeGreaterThan(PACE.most);
+  });
+
+  it('leaves nothing behind in the drafts when the length changes back', () => {
+    const some = sixty.slice(0, 12);
+    const drafts = compare(some);
+    timed(drafts, 'quick');
+    expect(timed(drafts, 'full')).toEqual(schedule(some, 'full'));
+    expect(timed(drafts, 'quick')).toEqual(schedule(some));
+  });
+
+  it('goes on from the same word after a change of length, both ways', () => {
+    const [quick, full] = [schedule(sixty), schedule(sixty, 'full')];
+    for (const [from, to] of [[quick, full], [full, quick]]) {
+      for (const [i, step] of from.entries()) {
+        const [here, there] = [marks(step), marks(to[i])];
+        for (const part of [0, 0.1, 0.35, 0.6, 0.85, 1]) {
+          const t = step.length * part;
+          const then = sameMoment(here, there, t);
+          expect(caretAt(to[i], then + 0.001)?.text).toBe(caretAt(step, t + 0.001)?.text);
+          expect(sameMoment(there, here, then)).toBeCloseTo(t, 3);
+        }
+        expect(sameMoment(here, there, step.length)).toBe(to[i].length);
+      }
+    }
   });
 });
 
